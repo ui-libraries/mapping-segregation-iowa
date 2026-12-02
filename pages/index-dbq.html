@@ -431,8 +431,13 @@
     .leaflet-control-scale-line { font-size: 0.75rem; line-height: 1.5; }
     .leaflet-control-attribution { background: rgba(255, 255, 255, 0.94); }
 
+    /* include :hover and :focus, because Leaflet's own '.leaflet-bar a:hover' rule resets the size to 26px */
     .leaflet-bar a,
-    .leaflet-touch .leaflet-bar a {
+    .leaflet-bar a:hover,
+    .leaflet-bar a:focus,
+    .leaflet-touch .leaflet-bar a,
+    .leaflet-touch .leaflet-bar a:hover,
+    .leaflet-touch .leaflet-bar a:focus {
       width: 44px;
       height: 44px;
       line-height: 44px;
@@ -497,10 +502,14 @@
     .leaflet-control-search .search-button,
     .leaflet-control-search .search-cancel { width: 44px; height: 44px; box-sizing: border-box; }
     /* the plugin's icon is a sprite sheet; at 44px tall it shows two icons, so draw one centered icon instead */
-    .leaflet-control-search .search-button {
+    .leaflet-control-search .search-button,
+    .leaflet-control-search .search-button:hover,
+    .leaflet-control-search .search-button:focus {
       background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='6.5' fill='none' stroke='%231a1a1a' stroke-width='2.5'/%3E%3Cpath d='M15 15l6 6' stroke='%231a1a1a' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") center / 22px 22px no-repeat;
     }
-    .leaflet-control-search .search-cancel {
+    .leaflet-control-search .search-cancel,
+    .leaflet-control-search .search-cancel:hover,
+    .leaflet-control-search .search-cancel:focus {
       background: none;
       font-size: 1.25rem;
       line-height: 44px;
@@ -508,6 +517,8 @@
       color: #1a1a1a;
       text-decoration: none;
     }
+    .leaflet-control-search .search-button:hover,
+    .leaflet-control-search .search-cancel:hover { background-color: #f4f4f4; }
     .leaflet-control-search .search-button:focus-visible,
     .leaflet-control-search .search-cancel:focus-visible { outline: 3px solid #005fcc; outline-offset: 1px; }
     .leaflet-control-search .search-tip {

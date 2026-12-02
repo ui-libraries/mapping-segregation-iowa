@@ -125,3 +125,66 @@ A follow-up scan flagged five issues. Most came from **Leaflet's own default sty
 **Still needs your input.** I can't tell from the summary screenshot which elements the "image missing a text alternative" and "label and name do not match" findings point to. If they persist, open **View all issues** in the scanner, expand those two findings, and send me the page URL plus the element/selector or HTML snippet shown. A likely suspect for the label finding is the zoom buttons (visible "+"/"−" with names "Zoom in"/"Zoom out"), and the image may be on one of the site pages I haven't received (for example `introduction.html`).
 
 **Visual changes to expect.** The zoom buttons, layer-control rows and legend are larger, and the checkboxes in the layer control are custom-drawn. The 44px minimum is WCAG 2.5.5 (Level AAA); the Level AA requirement (2.5.8) is 24px, so this goes beyond what is strictly required. The tiny attribution links ("OpenStreetMap", "CARTO") are inline text links and were left at text size.
+
+---
+
+## 9. Round 3: why the scanner still shows issues
+
+**The live site has not been updated.** The public pages (for example `/pages/index-jc.html`) still serve the original code, with `<h2>` menu items, an unlabeled slider, an `<h5>` year readout and no skip link. The server reports the landing page as last modified **Sep 22, 2026**. None of the fixes from sections 1-8 (made Nov 6) or this round have been deployed, so the scanner is grading the old code. **These files need to be committed, pushed and published before the scanner can reflect any of this work.**
+
+How the old live code explains the current findings:
+
+| Scanner finding | Cause in the live (old) code | Status in local files |
+|---|---|---|
+| Text not included in an ARIA landmark (927, 20 pages) | No `<header>`/`<nav>`/`<main>` landmarks | Fixed on the 7 map pages (and the skip link is now inside `<header>`). The 12 content pages still need it |
+| Headings are not structured (18) | `<h1>` site name, `<h2>` menu items, `<h5>` slider readout | Fixed on the 7 map pages; content pages not yet reviewed |
+| Content missing after heading (7) | Menu `<h2>`s contain only a link, with no content after them | Fixed on map pages (menus are buttons now) |
+| Form field missing a label (6) | Year slider `<input type="range">` had no label (exactly the 6 county map pages) | Now a visible `<label for="year-slider">`. Layer checkboxes also get explicit `for`/`aria-labelledby` |
+| Empty headings (3) | `<h5><span id="span"></span></h5>` is empty until data loads | Readout is now a label that always contains "Year" |
+| Visible label and accessible name do not match (4, 2 pages) | Zoom "+"/"−" buttons and popup "×" carry an `aria-label` that differs from the visible symbol | Symbol is now `aria-hidden` and the name comes from hidden text ("Zoom in", "Zoom out", "Close popup") |
+| Interactive element does not meet minimum size nor spacing (2) | Small inline attribution links in the map corner | Attribution links are now at least 24px tall (WCAG 2.5.8) |
+| Image missing a text alternative (1) | Not on the map pages (all map images get `alt=""`). Most likely on one of the 12 content pages | Not yet fixed |
+
+### Round 3 code changes (all 7 map pages)
+
+1. Skip link moved inside `<header>` so it sits in the banner landmark.
+2. Year slider: the "Year: ####" readout is now a real `<label for="year-slider">`. `aria-label="Year"` was removed so the name matches the visible text.
+3. Zoom buttons and popup close button: `<span aria-hidden="true">+</span><span class="visually-hidden">Zoom in</span>` pattern instead of an `aria-label`.
+4. Layer-control checkboxes: explicit `id`, `label for` and `aria-labelledby`, re-applied if the control re-renders.
+5. Attribution links: `min-height: 24px`.
+6. `index-jc.html` data table: "Households of people of color" is a real `<h3>` again (an earlier find-and-replace had turned it into a `<div>`).
+
+Checked in a local browser: the new markup renders as intended and there are no script errors. Data files were not available locally because they are OneDrive online-only, so popups and tables were not exercised.
+
+(Later rechecked with the real data loaded: `index-jc.html` shows 553 records in the data table, the slider's name reads "Year: 1947", and each layer checkbox is named after its layer.)
+
+---
+
+## 10. Round 3b: the 12 text pages
+
+**Files updated:** `introduction`, `deedcovs`, `lawcovs`, `mattercovs`, `other`, `resources`, `restr-bhc`, `restr-jc`, `seg-bhc`, `seg-jc`, `demo-bhc`, `demo-jc` (all in `pages/`).
+
+These pages had never been remediated. They now use the same header, navigation, CSS and menu script as the map pages, so the whole site behaves the same way.
+
+| Problem | WCAG | Fix |
+|---|---|---|
+| No landmarks; all text outside `<header>`/`<nav>`/`<main>` | 1.3.1 | Skip link ("Skip to main content") inside `<header>`, `<nav aria-label="Main">`, page content in `<main id="main-content">` |
+| `<h1>` site name, `<h2>` page subtitle and `<h2>` menu items, then an all-caps `<h4>` page title | 1.3.1, 2.4.6 | One `<h1>` per page: the page title, in normal case and shown in capitals with CSS. Site name and subtitle are plain text. `resources.html` sub-headings are `<h2>` |
+| Menus were `<a href>` links with `preventDefault`, no state, reversed focus order, inline `onmouseover` | 2.1.1, 2.4.3, 4.1.2 | Same disclosure-button menus as the map pages; current page marked `aria-current="page"` |
+| `demo-bhc.html` chart image had no `alt` | 1.1.1 | Descriptive alt text summarizing the chart's trend (values are approximate, read from the chart; please check them) |
+| Link `aria-label`s differed from the visible link text (e.g. `restr-jc` "other than the Caucasian race…" was named "...to any other parties than those belonging to the Caucasian race...") | 2.5.3 | `aria-label`s removed; the visible text is the name, with hidden text "(opens in a new tab)" added to every link that opens a new tab (some had none) |
+| Data tables used `<td>` for the header row | 1.3.1 | `<thead>` with `<th scope="col">`, a `<caption>`; `demo-jc` row labels are `<th scope="row">`; tables scroll sideways on narrow screens |
+| `seg-bhc.html` iframe titled "Data Visualization" | 4.1.2 | Title "Interactive Tableau chart: Black Hawk County race restrictions, 1900 to 1950" |
+| No viewport tag; fixed 60px header and fixed-position scrolling text box; `px` font sizes (including inline 14px on `other.html`) | 1.4.4, 1.4.10 | Viewport tag, reflowing header, normal page scrolling, `rem` font sizes |
+| Header text contrast 3.9:1 | 1.4.3 | Same darker gradient as the map pages |
+
+**Behavior changes to review:** every page's menus now list all six county maps (some old menus listed only some of them). Pages scroll normally instead of inside a fixed box, and the header no longer stays pinned at the top.
+
+**Not changed:** the embedded Tableau chart on `seg-bhc.html` is a third-party visualization, and its accessibility depends on Tableau. The restrictions table on `restr-bhc.html` and the Black Hawk map's data table carry the same information as text. The linked PDF scans still need their own review (tagging or a text version).
+
+Checked in a local browser: `restr-jc`, `demo-bhc` and `seg-bhc` render correctly, the menus open and close, no text sits outside a landmark, and each page has exactly one `<h1>`.
+
+### Still to do
+
+- **Deploy** all updated files (`index.html` and everything in `pages/`), then rescan. The scanner keeps reporting the old code until then.
+- After the rescan, send any remaining findings with their page URL and element details.

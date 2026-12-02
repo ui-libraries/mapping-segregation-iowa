@@ -519,14 +519,17 @@
     .data-panel ul { margin: 0.5rem 0; padding-left: 1.25rem; }
     .data-panel li { margin: 0.35rem 0; }
     .data-panel a { color: #0b4f8a; text-decoration: underline; }
+
+    /* round 3: attribution links at least 24px tall (WCAG 2.5.8) */
+    .leaflet-control-attribution a { display: inline-block; min-height: 24px; line-height: 24px; padding: 0 2px; }
+    label#temporal { cursor: pointer; }
   </style>
 </head>
 
 <body>
-  <a class="skip-link" href="#main-content">Skip to map</a>
-
   <!-- Header content -->
   <header>
+    <a class="skip-link" href="#main-content">Skip to map</a>
     <div class="site-title">
       <p class="site-name"><a href="index.html">Mapping Segregation in Iowa</a></p>
       <h1 class="page-subtitle">Race restrictive covenants in Iowa counties</h1>
@@ -717,6 +720,18 @@
     }
     markDecorativeImages();
     new MutationObserver(markDecorativeImages).observe(map.getContainer(), { childList: true, subtree: true });
+
+    // --- Symbol-only controls: the name comes from hidden text, the symbol is hidden from screen readers ---
+    // (avoids a mismatch between a visible label such as "+" and an aria-label such as "Zoom in", WCAG 2.5.3)
+    function setSymbolControlText(element, symbol, name) {
+      if (!element || element.getAttribute('data-a11y-text')) { return; }
+      element.removeAttribute('aria-label');
+      element.setAttribute('role', 'button');
+      element.setAttribute('data-a11y-text', 'true');
+      element.innerHTML = '<span aria-hidden="true">' + symbol + '</span><span class="visually-hidden">' + name + '</span>';
+    }
+    setSymbolControlText(map.getContainer().querySelector('.leaflet-control-zoom-in'), '+', 'Zoom in');
+    setSymbolControlText(map.getContainer().querySelector('.leaflet-control-zoom-out'), 'âˆ’', 'Zoom out');
 
     
     // --- Legend helper ---

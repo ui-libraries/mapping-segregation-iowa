@@ -512,14 +512,17 @@
     @media (prefers-reduced-motion: reduce) {
       * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
     }
+
+    /* round 3: attribution links at least 24px tall (WCAG 2.5.8) */
+    .leaflet-control-attribution a { display: inline-block; min-height: 24px; line-height: 24px; padding: 0 2px; }
+    label#temporal { cursor: pointer; }
   </style>
 </head>
 
 <body>
-  <a class="skip-link" href="#main-content">Skip to map</a>
-
   <!-- Header content -->
   <header>
+    <a class="skip-link" href="#main-content">Skip to map</a>
     <div class="site-title">
       <p class="site-name"><a href="../index.html">Mapping Segregation in Iowa</a></p>
       <h1 class="page-subtitle">Race restrictive covenants in Black Hawk County</h1>
@@ -609,11 +612,11 @@
 
       <!-- slider control -->
       <div id="slider-control" role="group" aria-label="Year filter">
-        <!-- temporal legend (visual copy of the slider value) -->
-        <div id="temporal" aria-hidden="true"><span id="span"></span></div>
+        <!-- visible label for the slider; JavaScript adds the selected year -->
+        <label id="temporal" for="year-slider"><span id="span">Year</span></label>
         <!-- ui slider: first and last year of the time data are the min and max; one-year steps -->
         <div id="slider" class="leaflet-control">
-          <input type="range" id="year-slider" min="1914" max="1950" value="1950" step="1" class="slider" aria-label="Year" aria-describedby="slider-help" />
+          <input type="range" id="year-slider" min="1914" max="1950" value="1950" step="1" class="slider" aria-describedby="slider-help" />
           <span id="slider-help" class="visually-hidden">Use the left and right arrow keys to change the year. The map and data table show records filed in or before the selected year.</span>
         </div>
       </div>
@@ -731,6 +734,18 @@
     }
     markDecorativeImages();
     new MutationObserver(markDecorativeImages).observe(map.getContainer(), { childList: true, subtree: true });
+
+    // --- Symbol-only controls: the name comes from hidden text, the symbol is hidden from screen readers ---
+    // (avoids a mismatch between a visible label such as "+" and an aria-label such as "Zoom in", WCAG 2.5.3)
+    function setSymbolControlText(element, symbol, name) {
+      if (!element || element.getAttribute('data-a11y-text')) { return; }
+      element.removeAttribute('aria-label');
+      element.setAttribute('role', 'button');
+      element.setAttribute('data-a11y-text', 'true');
+      element.innerHTML = '<span aria-hidden="true">' + symbol + '</span><span class="visually-hidden">' + name + '</span>';
+    }
+    setSymbolControlText(map.getContainer().querySelector('.leaflet-control-zoom-in'), '+', 'Zoom in');
+    setSymbolControlText(map.getContainer().querySelector('.leaflet-control-zoom-out'), 'âˆ’', 'Zoom out');
 
     // --- Small helpers ---
     function escapeHtml(value) {
@@ -926,14 +941,27 @@
         group.setAttribute('aria-labelledby', groupName.id);
       }
     });
+    // label each layer checkbox explicitly (some checkers miss labels that only wrap the input)
+    function labelLayerCheckboxes() {
+      document.querySelectorAll('.leaflet-control-layers-selector').forEach(function(input, index) {
+        const text = input.nextElementSibling;
+        if (!text) { return; }
+        input.id = 'layer-toggle-' + index;
+        text.id = 'layer-toggle-label-' + index;
+        input.setAttribute('aria-labelledby', text.id);
+        if (input.parentElement && input.parentElement.tagName === 'LABEL') { input.parentElement.htmlFor = input.id; }
+      });
+    }
+    labelLayerCheckboxes();
+    const layerList = document.querySelector('.leaflet-control-layers-list');
+    if (layerList) { new MutationObserver(labelLayerCheckboxes).observe(layerList, { childList: true, subtree: true }); }
 
     // give the popup close button an accessible name and role
     map.on('popupopen', function(e) {
       const popupElement = e.popup.getElement ? e.popup.getElement() : null;
       const closeButton = popupElement ? popupElement.querySelector('.leaflet-popup-close-button') : null;
       if (closeButton) {
-        closeButton.setAttribute('role', 'button');
-        closeButton.setAttribute('aria-label', 'Close popup');
+        setSymbolControlText(closeButton, 'Ã—', 'Close popup');
       }
     });
 

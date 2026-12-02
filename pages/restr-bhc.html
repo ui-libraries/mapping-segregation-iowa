@@ -4,285 +4,396 @@
 
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <!-- Set favicon with a .ico file -->
   <link rel="icon" type="image/x-icon" href="../img/favicon.ico">
   <!-- Give the page a title -->
   <title>Mapping Segregation in Iowa: Black Hawk County Restrictions</title>
   <!-- Embed Mulish and Merriweather fonts from Google -->
   <link rel="preconnect" href="https://fonts.gstatic.com">
-  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300&family=Mulish&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Mulish:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
   <!-- All the CSS code goes inside the style tags below! -->
   <style>
-    /* style the body */
+    /* ---------- Base layout ---------- */
+    html { height: 100%; }
+
     body {
-      margin: 0px;
-      height: 100%;
+      margin: 0;
+      height: 100vh;
+      height: 100dvh;
       width: 100%;
-    }
-
-    /* Add banner to header background */
-    header {
-      /*background-image: url('background image url here');*/
-      position: fixed;
-      width: 100%;
-      height: 60px;
-      /*background-color: #000000;*/
-      background: linear-gradient(#ac6853, black);
-      box-shadow: 0px 5px 5px black;
-      z-index: 800;
-    }
-
-    /* Set and style fonts for text in map */
-    h1 {
+      display: flex;
+      flex-direction: column;
       font-family: 'Mulish', sans-serif;
-      font-size: 22px;
-      display: inline-block;
-      color: #f7f4ea;
-      margin-top: 0.10em;
-      margin-bottom: 0.0em;
-      margin-left: 0.5em;
-      margin-right: 0;
-      font-weight: normal;
+      line-height: 1.5;
+      color: #1a1a1a;
     }
 
-    h2 {
+    [hidden] { display: none !important; }
+
+    /* Text that is available to screen readers only */
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Skip link: hidden until it receives keyboard focus */
+    .skip-link {
+      position: absolute;
+      left: 0.5rem;
+      top: -4rem;
+      z-index: 3000;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      box-sizing: border-box;
+      padding: 0.6rem 1rem;
+      background: #ffffff;
+      color: #000000;
+      font-weight: 700;
+      border: 2px solid #000000;
+      border-radius: 4px;
+    }
+    .skip-link:focus { top: 0.5rem; }
+
+    /* ---------- Header and navigation ---------- */
+    header {
+      position: relative;
+      z-index: 900;
+      flex: 0 0 auto;
+      box-sizing: border-box;
+      min-height: 60px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.25rem 1rem;
+      padding: 0.25rem 0.75rem;
+      /* darker start color so light header text meets 4.5:1 contrast */
+      background: linear-gradient(#8a4b38, #1a1a1a);
+      box-shadow: 0px 5px 5px black;
+      color: #f7f4ea;
+    }
+
+    .site-name {
+      margin: 0;
+      font-family: 'Mulish', sans-serif;
+      font-size: 1.375rem;
+      line-height: 1.5;
+    }
+
+    .site-name a { display: inline-block; min-height: 44px; box-sizing: border-box; padding: 0.55rem 0; color: #f7f4ea; text-decoration: none; }
+
+    .page-subtitle {
+      margin: 0;
       font-family: 'Merriweather', serif;
-      font-size: 14px;
-      display: inline-block;
+      font-size: 0.875rem;
+      font-weight: 400;
+      line-height: 1.5;
       color: #f7f4ea;
-      margin-top: 0.0em;
-      margin-bottom: 0.0em;
-      margin-left: 0.9em;
-      margin-right: 0;
-      font-weight: normal;
     }
 
-    /* Style for the dropdown container */
-    .dropdown-container {
-        background-color: #fbfbf5;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-        box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
-        padding: 10px;
+    .site-nav { margin-left: auto; }
+
+    .nav-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
     }
 
-    /* Style for the list items */
-    .dropdown-container ul {
-        padding: 0;
-        margin: 0;
+    .tab-link,
+    .nav-link {
+      display: inline-block;
+      box-sizing: border-box;
+      min-height: 44px;
+      padding: 0.6rem 0.7rem;
+      margin: 0;
+      font-family: 'Merriweather', serif;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: #f7f4ea;
+      background: none;
+      border: 0;
+      border-radius: 3px;
+      text-decoration: none;
+      cursor: pointer;
     }
 
-    .dropdown-container ul li {
-        margin-bottom: 0px;
+    /* hover and keyboard focus use more than a color change */
+    .tab-link:hover,
+    .nav-link:hover,
+    .site-name a:hover,
+    .tab-link[aria-expanded="true"] {
+      color: #ffffff;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
-    /* Style for the links */
-    .dropdown-container ul li a {
-        text-decoration: none;
-        color: #333;
+    header a:focus-visible,
+    header button:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 2px;
     }
 
-    /* Style for the links on hover */
-    .dropdown-container ul li a:hover {
-        color: maroon;
-    }
+    .dropdown { position: relative; }
 
-    a {
-      color: maroon;
-    }
-
-    #text {
-      word-wrap: break-word;
-      z-index: 700;
-      position: fixed;
-      top: 60px;
-      right: 0;
+    .dropdown-content {
+      position: absolute;
+      top: 100%;
       left: 0;
-      bottom: 0;
-      background-color: #fffeef;
-      overflow-y: scroll;
-    } 
-    
+      z-index: 1000;
+      margin-top: 2px;
+    }
+
+    /* keep the right-hand menus inside the window */
+    .nav-list > li:nth-last-child(-n+3) .dropdown-content { left: auto; right: 0; }
+
+    .dropdown-container {
+      min-width: 11.5rem;
+      background-color: #fbfbf5;
+      border: 1px solid #767676;
+      border-radius: 4px;
+      box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+      padding: 6px;
+    }
+
+    .dropdown-container ul { list-style: none; padding: 0; margin: 0; }
+
+    .dropdown-container ul li a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      box-sizing: border-box;
+      padding: 0.45rem 0.6rem;
+      font-family: 'Mulish', sans-serif;
+      font-size: 0.9375rem;
+      text-decoration: none;
+      color: #1a1a1a;
+    }
+
+    .dropdown-container ul li a:hover { color: #7a0000; text-decoration: underline; }
+
+    .dropdown-container ul li a[aria-current="page"] { font-weight: 700; }
+
+    .dropdown-container a:focus-visible {
+      outline: 3px solid #005fcc;
+      outline-offset: -3px;
+    }
+
+
+    /* ---------- Text pages ---------- */
+    body { height: auto; min-height: 100vh; background: #fffeef; }
+
+    main { flex: 1 0 auto; background: #fffeef; }
+    main:focus { outline: none; }
+
     #textContent {
-      font-family: 'Merriweather';
+      font-family: 'Merriweather', serif;
       width: 90%;
       max-width: 900px;
       line-height: 1.9;
-      margin: 20px auto;
+      margin: 1.25rem auto 3rem;
+      color: #000000;
     }
 
-    h4 {
+    .page-title {
       font-family: 'Lato', sans-serif;
-      font-weight: 300;
-      font-size: 1.75em;
-      color: #000000;
+      font-weight: 400;
+      font-size: 1.75rem;
+      line-height: 1.5;
+      text-transform: uppercase;
       text-align: center;
+      color: #000000;
+      margin: 1.5rem 0 1rem;
     }
 
-    p {
+    #textContent h2 {
+      font-family: 'Lato', sans-serif;
+      font-weight: 400;
+      font-size: 1.375rem;
+      line-height: 1.5;
+      text-align: center;
+      color: #000000;
+      margin: 2rem 0 0.75rem;
+    }
+
+    #textContent p,
+    #textContent li {
       font-family: 'Merriweather', serif;
-      font-size: 16px;
+      font-size: 1rem;
       font-weight: 300;
       color: #000000;
-    } 
-    
-    table {
-        font-family: 'Merriweather', serif;
-        font-size: 16px;
-        font-weight: 300;
-        color: #000000;
-        border-collapse: collapse;
-        border-color: black;
-        border: 0.1rem solid #dcd7ca;
-        border-spacing: 0;
-        margin: 4rem 0;
-        width: 100%;
-        overflow: hidden;
     }
 
-    tr, td {
-        border: 0.1rem solid #dcd7ca;
-        padding: 0.35em;
-    }
+    #textContent a { color: #800000; }
+    #textContent a:hover { color: #4d0000; }
+    #textContent a:focus-visible,
+    #textContent iframe:focus-visible { outline: 3px solid #005fcc; outline-offset: 2px; }
 
+    #textContent img { height: auto; max-width: 100%; }
+
+    #textContent table {
+      font-family: 'Merriweather', serif;
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 1.5;
+      color: #000000;
+      border-collapse: collapse;
+      border: 0.1rem solid #dcd7ca;
+      margin: 2rem 0 4rem;
+      width: 100%;
+    }
+    #textContent caption { text-align: left; font-weight: 700; padding: 0.5rem 0; }
+    #textContent th,
+    #textContent td { border: 0.1rem solid #dcd7ca; padding: 0.35em; text-align: left; vertical-align: top; }
+    #textContent thead th { background: #f3eee3; font-weight: 700; }
+    #textContent tbody th { font-weight: 700; }
+
+    .table-scroll { overflow-x: auto; }
   </style>
 </head>
 
 <body>
-    <!-- Header content -->
-    <header>
-      
-      <h1><a style="text-decoration:none; color:inherit" href="../index.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">Mapping Segregation in Iowa</a></h1><br>
-      <h2>Black Hawk County Restrictions</h2>
-      
-      <!-- Add a tab for "Information" on the same line and right align -->
-      <div style="margin-right: 10px; float: right; position: relative;" class="dropdown">
-        <h2 style="margin-right: 10px; padding: 0px; display: inline-block"><a style="text-decoration:none; color:inherit" href="introduction.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">About</a></h2>
-      </div>
+  <!-- Header content -->
+  <header>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="site-title">
+      <p class="site-name"><a href="../index.html">Mapping Segregation in Iowa</a></p>
+      <p class="page-subtitle">Black Hawk County Restrictions</p>
+    </div>
 
-      <!-- Add a tab for "Learn More" on the same line, right align, and provide a dropdown menu on click -->
-      <div style="margin-right: 10px; float: right; position: relative;" class="dropdown">
-        <h2 style="margin-right: 10px; padding: 0px; display: inline-block"><a class="tab-link" style="text-decoration:none; color:inherit" href="restr-bhc.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">Learn More</a></h2>
-        <div class="dropdown-content restrictions-content" style="display: none; position: absolute;">
-          <div class="dropdown-container" style="width: 134px;">
-            <ul style="list-style-type: none; padding: 0;">
-              <li><a href="deedcovs.html">Deed Covenants 101</a></li>
-              <li><a href="lawcovs.html">Covenants and the Law</a></li>
-              <li><a href="mattercovs.html">Why Covenants Matter</a></li>
-              <li><a href="other.html">Other Cities</a></li>
-              <li><a href="resources.html">Resources and Links</a></li>
-            </ul>
-          </div>
-        </div>
-      </div> 
-
-      <!-- Add a tab for "Demographics" on the same line, right align, and provide a dropdown menu on click -->
-      <div style="margin-right: 10px; float: right; position: relative;" class="dropdown">
-        <h2 style="margin-right: 10px; padding: 0px; display: inline-block"><a class="tab-link" style="text-decoration:none; color:inherit" href="restr-bhc.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">Demographics</a></h2>
-        <div class="dropdown-content restrictions-content" style="display: none; position: absolute;">
-          <div class="dropdown-container" style="width: 134px;">
-            <ul style="list-style-type: none; padding: 0;">
-              <li><a href="demo-bhc.html">Black Hawk County</a></li>
-              <li><a href="demo-jc.html">Johnson County</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>    
-
-      <!-- Add a tab for "Segregation" on the same line, right align, and provide a dropdown menu on click -->
-      <div style="margin-right: 10px; float: right; position: relative;" class="dropdown">
-        <h2 style="margin-right: 10px; padding: 0px; display: inline-block"><a class="tab-link" style="text-decoration:none; color:inherit" href="restr-bhc.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">Segregation</a></h2>
-        <div class="dropdown-content restrictions-content" style="display: none; position: absolute;">
-          <div class="dropdown-container" style="width: 134px;">
-            <ul style="list-style-type: none; padding: 0;">
-              <li><a href="seg-bhc.html">Black Hawk County</a></li>
-              <li><a href="seg-jc.html">Johnson County</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>      
-
-      <!-- Add a tab for "Restrictions" on the same line, right align, and provide a dropdown menu on click -->
-      <div style="margin-right: 10px; float: right; position: relative;" class="dropdown">
-        <h2 style="margin-right: 10px; padding: 0px; display: inline-block"><a class="tab-link" style="text-decoration:none; color:inherit" href="restr-bhc.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">Restrictions</a></h2>
-        <div class="dropdown-content restrictions-content" style="display: none; position: absolute;">
-          <div class="dropdown-container" style="width: 134px;">
-            <ul style="list-style-type: none; padding: 0;">
-              <li><a href="restr-bhc.html">Black Hawk County</a></li>
-              <li><a href="restr-jc.html">Johnson County</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>    
-      
-      <!-- Add a tab for "Maps" on the same line, right align, and provide a dropdown menu on click -->
-      <div style="margin-right: 10px; float: right; position: relative;" class="dropdown">
-        <h2 style="margin-right: 10px; padding: 0px; display: inline-block"><a class="tab-link" style="text-decoration:none; color:inherit" href="restr-bhc.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">Maps</a></h2>
-        <div class="dropdown-content maps-content" style="display: none; position: absolute;">
-          <div class="dropdown-container" style="width: 134px;">
-            <ul style="list-style-type: none; padding: 0;">
+    <nav class="site-nav" aria-label="Main">
+      <ul class="nav-list">
+        <li class="dropdown">
+          <button type="button" class="tab-link" aria-expanded="false" aria-controls="menu-maps">Maps</button>
+          <div class="dropdown-content" id="menu-maps" hidden>
+            <div class="dropdown-container">
+              <ul>
               <li><a href="index-bhc.html">Black Hawk County</a></li>
               <li><a href="index-jc.html">Johnson County</a></li>
               <li><a href="index-lc.html">Linn County</a></li>
               <li><a href="index-pc.html">Polk County</a></li>
               <li><a href="index-dbq.html">Dubuque County</a></li>
               <li><a href="index-sc.html">Scott County</a></li>
-            </ul>
+              </ul>
+            </div>
           </div>
-        </div>
-      </div>      
-
-    </header>
-    <div id="text">
-        <div id="textContent">
-            <h4>BLACK HAWK COUNTY RESTRICTIONS</h4>
+        </li>
+        <li class="dropdown">
+          <button type="button" class="tab-link" aria-expanded="false" aria-controls="menu-restr">Restrictions</button>
+          <div class="dropdown-content" id="menu-restr" hidden>
+            <div class="dropdown-container">
+              <ul>
+              <li><a href="restr-bhc.html" aria-current="page">Black Hawk County</a></li>
+              <li><a href="restr-jc.html">Johnson County</a></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li class="dropdown">
+          <button type="button" class="tab-link" aria-expanded="false" aria-controls="menu-seg">Segregation</button>
+          <div class="dropdown-content" id="menu-seg" hidden>
+            <div class="dropdown-container">
+              <ul>
+              <li><a href="seg-bhc.html">Black Hawk County</a></li>
+              <li><a href="seg-jc.html">Johnson County</a></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li class="dropdown">
+          <button type="button" class="tab-link" aria-expanded="false" aria-controls="menu-demo">Demographics</button>
+          <div class="dropdown-content" id="menu-demo" hidden>
+            <div class="dropdown-container">
+              <ul>
+              <li><a href="demo-bhc.html">Black Hawk County</a></li>
+              <li><a href="demo-jc.html">Johnson County</a></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li class="dropdown">
+          <button type="button" class="tab-link" aria-expanded="false" aria-controls="menu-learn">Learn More</button>
+          <div class="dropdown-content" id="menu-learn" hidden>
+            <div class="dropdown-container">
+              <ul>
+              <li><a href="deedcovs.html">Deed Covenants 101</a></li>
+              <li><a href="lawcovs.html">Covenants and the Law</a></li>
+              <li><a href="mattercovs.html">Why Covenants Matter</a></li>
+              <li><a href="other.html">Other Cities</a></li>
+              <li><a href="resources.html">Resources and Links</a></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li><a class="nav-link" href="introduction.html">About</a></li>
+      </ul>
+    </nav>
+  </header>
+    <main id="main-content" tabindex="-1">
+      <div id="textContent">
+            <h1 class="page-title">Black Hawk County Restrictions</h1>
             <p>
                 Restrictions are listed in chronological order. Parcel addresses are approximate, given changes in lot boundaries 
                 since the restrictions were filed. “#” indicates the number of parcels covered by each restriction. Click on the 
                 “restriction” link to open a PDF of the original document.
             </p>
-            <table><tbody><tr><td class="has-text-align-left" data-align="left">Record #</td><td>Date</td><td>Location (subdivision)</td><td>#</td><td>restriction (click for original document)</td></tr><tr><td class="has-text-align-left" data-align="left">MR 2-232</td><td>4/1/1914</td><td>various</td><td>269</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-2_232.pdf" target="_blank" rel="noreferrer noopener">Negro, Indian, African, etc</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 2-399</td><td>8/11/1915</td><td>Peeks Second addition</td><td>89</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-2_399.pdf" target="_blank" rel="noreferrer noopener">Negro, Indian, African, etc</a></td></tr><tr><td class="has-text-align-left" data-align="left">DB 90_605</td><td>7/3/1916</td><td>Lincoln Park</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/DB-90_605.pdf" target="_blank">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">DB 49-579</td><td>12/31/1917</td><td>Pfeiffer Place, Cedar Falls</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/DB-49_579.pdf" target="_blank" rel="noreferrer noopener">white, Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 4-539</td><td>8/14/1922</td><td>various</td><td>18</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-4_539.pdf" target="_blank" rel="noreferrer noopener">Negro/African/Chinese/Japanese</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 5-226</td><td>1/1/1925</td><td>various</td><td>30</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-5_226.pdf" target="_blank" rel="noreferrer noopener">Negro, Indian, African, Chinese, Japanese</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 7-148</td><td>12/16/1927</td><td>California</td><td>71</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-7_148.pdf" target="_blank" rel="noreferrer noopener">Negro</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 8-112</td><td>12/30/1929</td><td>various</td><td>135</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-8_112.pdf" target="_blank" rel="noreferrer noopener">Negro, Indian, African, etc</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 15-121</td><td>4/23/1935</td><td>Golden Gardens</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-15_121.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 15-496</td><td>6/6/1937</td><td>South Prospect Hills</td><td>46</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-15_496.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 18-443</td><td>4/3/1939</td><td>Highland</td><td>28</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-18_443.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 18-445</td><td>4/3/1939</td><td>Highland</td><td>8</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-18_445.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 21-327</td><td>6/6/1939</td><td>Maple Leaf Addition</td><td>10</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-21_327.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 21-341</td><td>8/15/1939</td><td>Bungalowland</td><td>14</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-21_341.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 21-403</td><td>8/30/1939</td><td>Ricker &amp; Bratnober Addition</td><td>6</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-21_403.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 21-467</td><td>9/15/1939</td><td>South Prospect Addition</td><td>3</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-21_467.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 22-107</td><td>12/1/1939</td><td>Whitney and Sedgwick Addition</td><td>2</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-22_107.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 24-467</td><td>4/1/1940</td><td>Golden Gardens Addition</td><td>12</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-24_467.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 25-119</td><td>4/23/1940</td><td>Thomas and Brinker Addition</td><td>20</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-25_119.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 24-489</td><td>6/27/1940</td><td>Mevis-Kothe Addition in Waterloo</td><td>11</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-24_489.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB G-127</td><td>1/18/1941</td><td>Kreb&#8217;s Addition</td><td>118</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-G_127.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 26-121</td><td>1/28/1941</td><td>Cedar Heights</td><td>4</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-26_121.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 26-239</td><td>2/15/1941</td><td>Cedar Dale</td><td>5</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-26_239.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 26-521</td><td>3/7/1941</td><td>Cedar Heights</td><td>17</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-26_521.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 27-463</td><td>3/15/1941</td><td>Prospect Hills</td><td>2</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-27_463.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 27-133</td><td>4/5/1941</td><td>Hollandale Addition-Waterloo</td><td>24</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-27_133.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 27-247</td><td>4/10/1941</td><td>Kenwood Park</td><td>363</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-27_247.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 27-233</td><td>4/15/1941</td><td>Cedar Heights</td><td>5</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-27_233.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 28-131</td><td>4/22/1941</td><td>Gates Park Place</td><td>13</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-28_131.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 27-529</td><td>5/8/1941</td><td>Hollandale</td><td>34</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-27_529.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 28-81</td><td>5/29/1941</td><td>Auditor&#8217;s Plat No. 25</td><td>11</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-28_81.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB G-138</td><td>6/6/1941</td><td>Northfield Addition</td><td>22</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-G_138.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB G-150</td><td>6/6/1941</td><td>Westlawn Addition</td><td>52</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-G_150.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB G-191</td><td>7/25/1941</td><td>Prospect View</td><td>35</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-G_191.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 29-543</td><td>11/22/1941</td><td>Burnside</td><td>2</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-29_543.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 30-601</td><td>12/17/1941</td><td>North Waterloo Place</td><td>18</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-30_601.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 36-25</td><td>3/30/1943</td><td>North Waterloo Place</td><td>22</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-36_25.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-32</td><td>5/1/1944</td><td>Langskov&#8217;s Addition</td><td>30</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_32.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-37</td><td>10/1/1944</td><td>Smucker And Burd&#8217;s Addition</td><td>30</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_37.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-48</td><td>4/23/1945</td><td>Faris Acres, Cedar Falls</td><td>38</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_48.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 49-179</td><td>5/1/1945</td><td>Highland Waterloo</td><td>284</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-49_179.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 47-121</td><td>9/1/1945</td><td>unknown</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-47_121.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-52</td><td>11/5/1945</td><td>Lobdell&#8217;s Addition to Castle Hill</td><td>32</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_52.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-56</td><td>12/19/1945</td><td>Langskov&#8217;s Oakland Park Addition</td><td>44</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_56.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-66</td><td>4/9/1946</td><td>Kuehn&#8217;s Addition</td><td>22</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_66.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-68</td><td>4/17/1946</td><td>Thomas and Brinker Addition</td><td>27</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_68.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-96</td><td>4/18/1946</td><td>Sunset Knolls Addition</td><td>39</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-I_96.pdf" target="_blank" rel="noreferrer noopener">Negro</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-100</td><td>5/3/1946</td><td>Liberty Addition</td><td>371</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_100.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-118</td><td>5/22/1946</td><td>Brinker, Thomas, and McClellan Addition</td><td>78</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_118.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-155</td><td>5/22/1946</td><td>Miller&#8217;s Replat</td><td>6</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_155.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-84</td><td>6/6/1946</td><td>Pleasant Oaks</td><td>68</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_84.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-88</td><td>6/10/1946</td><td>Murphy Subdivision</td><td>22</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_88.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-108</td><td>6/24/1946</td><td>Russel Heights, Waterloo</td><td>72</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_108.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-128</td><td>6/24/1946</td><td>Maywood Third Addition, Waterloo</td><td>65</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_128.pdf" target="_blank" rel="noreferrer noopener">Negroid</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 48-499</td><td>7/1/1946</td><td>Country Club Acres</td><td>78</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-48_499.pdf" target="_blank" rel="noreferrer noopener">negro, Indian, African, Chinese, Japanese</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-208</td><td>8/26/1946</td><td>Langskov&#8217;s Longwood Park Addition</td><td>29</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_208.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-172</td><td>9/25/1946</td><td>Rooff&#8217;s Addition</td><td>51</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_172.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-204</td><td>9/25/1946</td><td>Sunshine Subdivision</td><td>43</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_204.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-219</td><td>10/23/1946</td><td>Raymond Roethler Addition</td><td>20</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_219.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-162</td><td>10/30/1946</td><td>Lobdell&#8217;s Second Addition to Castle Hill</td><td>41</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_162.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-200</td><td>1/16/1947</td><td>Burns Addition</td><td>9</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_200.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB I-8</td><td>5/20/1947</td><td>Sutton&#8217;s Subdivision</td><td>36</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-I_8.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB I-148</td><td>11/28/1947</td><td>Bel Air Addition, Cedar Falls</td><td>14</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-I_148.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB I-48</td><td>11/28/1947</td><td>Westview Addition</td><td>8</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-I_48.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-92</td><td>5/1/1948</td><td>Highland Valley Addition</td><td>5</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_92.pdf" data-type="URL" data-id="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_92.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB I-96</td><td>6/5/1948</td><td>White Oaks Addition</td><td>11</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-I_96.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 56-61</td><td>6/30/1948</td><td>Russell Heights</td><td>19</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-56_61.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 58-381</td><td>4/18/1949</td><td>Lill Dale Acres</td><td>2</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-58_381.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 58-384</td><td>4/18/1949</td><td>Lily Dale Acres</td><td>8</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-58_384.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 59-257</td><td>6/8/1949</td><td>unknown</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-59_257.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB I-160</td><td>7/1/1949</td><td>Akin Addition</td><td>5</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-I_160.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB I-155</td><td>7/14/1949</td><td>Davis Subdivision</td><td>3</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-I_155.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB I-171</td><td>8/24/1949</td><td>Broadmoor Addition</td><td>18</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-I_171.pdf" target="_blank" rel="noreferrer noopener">Caucasian</a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 62-621</td><td>3/15/1950</td><td>Lily Dale Acres</td><td></td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-62_621.pdf" target="_blank" rel="noreferrer noopener">releasing restrictions</a></td></tr><tr><td class="has-text-align-left" data-align="left">PB I-219</td><td>6/6/1950</td><td>Sutton&#8217;s Second Subdivision</td><td>21</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-I_219.pdf" target="_blank" rel="noreferrer noopener">blurry scan</a></td></tr></tbody></table>
+            <div class="table-scroll"><table><caption>Race restrictions in Black Hawk County, in chronological order</caption><thead><tr><th scope="col">Record #</th><th scope="col">Date</th><th scope="col">Location (subdivision)</th><th scope="col">#</th><th scope="col">restriction (click for original document)</th></tr></thead><tbody><tr><td class="has-text-align-left" data-align="left">MR 2-232</td><td>4/1/1914</td><td>various</td><td>269</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-2_232.pdf" target="_blank" rel="noreferrer noopener">Negro, Indian, African, etc<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 2-399</td><td>8/11/1915</td><td>Peeks Second addition</td><td>89</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-2_399.pdf" target="_blank" rel="noreferrer noopener">Negro, Indian, African, etc<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">DB 90_605</td><td>7/3/1916</td><td>Lincoln Park</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/DB-90_605.pdf" target="_blank" rel="noopener noreferrer">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">DB 49-579</td><td>12/31/1917</td><td>Pfeiffer Place, Cedar Falls</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/DB-49_579.pdf" target="_blank" rel="noreferrer noopener">white, Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 4-539</td><td>8/14/1922</td><td>various</td><td>18</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-4_539.pdf" target="_blank" rel="noreferrer noopener">Negro/African/Chinese/Japanese<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 5-226</td><td>1/1/1925</td><td>various</td><td>30</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-5_226.pdf" target="_blank" rel="noreferrer noopener">Negro, Indian, African, Chinese, Japanese<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 7-148</td><td>12/16/1927</td><td>California</td><td>71</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-7_148.pdf" target="_blank" rel="noreferrer noopener">Negro<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 8-112</td><td>12/30/1929</td><td>various</td><td>135</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-8_112.pdf" target="_blank" rel="noreferrer noopener">Negro, Indian, African, etc<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 15-121</td><td>4/23/1935</td><td>Golden Gardens</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-15_121.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 15-496</td><td>6/6/1937</td><td>South Prospect Hills</td><td>46</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-15_496.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 18-443</td><td>4/3/1939</td><td>Highland</td><td>28</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-18_443.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 18-445</td><td>4/3/1939</td><td>Highland</td><td>8</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-18_445.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 21-327</td><td>6/6/1939</td><td>Maple Leaf Addition</td><td>10</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-21_327.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 21-341</td><td>8/15/1939</td><td>Bungalowland</td><td>14</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-21_341.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 21-403</td><td>8/30/1939</td><td>Ricker &amp; Bratnober Addition</td><td>6</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-21_403.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 21-467</td><td>9/15/1939</td><td>South Prospect Addition</td><td>3</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-21_467.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 22-107</td><td>12/1/1939</td><td>Whitney and Sedgwick Addition</td><td>2</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-22_107.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 24-467</td><td>4/1/1940</td><td>Golden Gardens Addition</td><td>12</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-24_467.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 25-119</td><td>4/23/1940</td><td>Thomas and Brinker Addition</td><td>20</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-25_119.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 24-489</td><td>6/27/1940</td><td>Mevis-Kothe Addition in Waterloo</td><td>11</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-24_489.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB G-127</td><td>1/18/1941</td><td>Kreb&#8217;s Addition</td><td>118</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-G_127.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 26-121</td><td>1/28/1941</td><td>Cedar Heights</td><td>4</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-26_121.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 26-239</td><td>2/15/1941</td><td>Cedar Dale</td><td>5</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-26_239.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 26-521</td><td>3/7/1941</td><td>Cedar Heights</td><td>17</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-26_521.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 27-463</td><td>3/15/1941</td><td>Prospect Hills</td><td>2</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-27_463.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 27-133</td><td>4/5/1941</td><td>Hollandale Addition-Waterloo</td><td>24</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-27_133.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 27-247</td><td>4/10/1941</td><td>Kenwood Park</td><td>363</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-27_247.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 27-233</td><td>4/15/1941</td><td>Cedar Heights</td><td>5</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-27_233.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 28-131</td><td>4/22/1941</td><td>Gates Park Place</td><td>13</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-28_131.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 27-529</td><td>5/8/1941</td><td>Hollandale</td><td>34</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-27_529.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 28-81</td><td>5/29/1941</td><td>Auditor&#8217;s Plat No. 25</td><td>11</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-28_81.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB G-138</td><td>6/6/1941</td><td>Northfield Addition</td><td>22</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-G_138.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB G-150</td><td>6/6/1941</td><td>Westlawn Addition</td><td>52</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-G_150.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB G-191</td><td>7/25/1941</td><td>Prospect View</td><td>35</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-G_191.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 29-543</td><td>11/22/1941</td><td>Burnside</td><td>2</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-29_543.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 30-601</td><td>12/17/1941</td><td>North Waterloo Place</td><td>18</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-30_601.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 36-25</td><td>3/30/1943</td><td>North Waterloo Place</td><td>22</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-36_25.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-32</td><td>5/1/1944</td><td>Langskov&#8217;s Addition</td><td>30</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_32.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-37</td><td>10/1/1944</td><td>Smucker And Burd&#8217;s Addition</td><td>30</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_37.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-48</td><td>4/23/1945</td><td>Faris Acres, Cedar Falls</td><td>38</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_48.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 49-179</td><td>5/1/1945</td><td>Highland Waterloo</td><td>284</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-49_179.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 47-121</td><td>9/1/1945</td><td>unknown</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-47_121.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-52</td><td>11/5/1945</td><td>Lobdell&#8217;s Addition to Castle Hill</td><td>32</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_52.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-56</td><td>12/19/1945</td><td>Langskov&#8217;s Oakland Park Addition</td><td>44</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_56.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-66</td><td>4/9/1946</td><td>Kuehn&#8217;s Addition</td><td>22</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_66.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-68</td><td>4/17/1946</td><td>Thomas and Brinker Addition</td><td>27</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_68.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-96</td><td>4/18/1946</td><td>Sunset Knolls Addition</td><td>39</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-I_96.pdf" target="_blank" rel="noreferrer noopener">Negro<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-100</td><td>5/3/1946</td><td>Liberty Addition</td><td>371</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_100.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-118</td><td>5/22/1946</td><td>Brinker, Thomas, and McClellan Addition</td><td>78</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_118.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-155</td><td>5/22/1946</td><td>Miller&#8217;s Replat</td><td>6</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_155.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-84</td><td>6/6/1946</td><td>Pleasant Oaks</td><td>68</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_84.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-88</td><td>6/10/1946</td><td>Murphy Subdivision</td><td>22</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_88.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-108</td><td>6/24/1946</td><td>Russel Heights, Waterloo</td><td>72</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_108.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-128</td><td>6/24/1946</td><td>Maywood Third Addition, Waterloo</td><td>65</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_128.pdf" target="_blank" rel="noreferrer noopener">Negroid<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 48-499</td><td>7/1/1946</td><td>Country Club Acres</td><td>78</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-48_499.pdf" target="_blank" rel="noreferrer noopener">negro, Indian, African, Chinese, Japanese<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-208</td><td>8/26/1946</td><td>Langskov&#8217;s Longwood Park Addition</td><td>29</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_208.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-172</td><td>9/25/1946</td><td>Rooff&#8217;s Addition</td><td>51</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_172.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-204</td><td>9/25/1946</td><td>Sunshine Subdivision</td><td>43</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_204.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-219</td><td>10/23/1946</td><td>Raymond Roethler Addition</td><td>20</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_219.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-162</td><td>10/30/1946</td><td>Lobdell&#8217;s Second Addition to Castle Hill</td><td>41</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_162.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-200</td><td>1/16/1947</td><td>Burns Addition</td><td>9</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_200.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB I-8</td><td>5/20/1947</td><td>Sutton&#8217;s Subdivision</td><td>36</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-I_8.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB I-148</td><td>11/28/1947</td><td>Bel Air Addition, Cedar Falls</td><td>14</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-I_148.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB I-48</td><td>11/28/1947</td><td>Westview Addition</td><td>8</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-I_48.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB H-92</td><td>5/1/1948</td><td>Highland Valley Addition</td><td>5</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_92.pdf" data-type="URL" data-id="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-H_92.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB I-96</td><td>6/5/1948</td><td>White Oaks Addition</td><td>11</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-I_96.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 56-61</td><td>6/30/1948</td><td>Russell Heights</td><td>19</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-56_61.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 58-381</td><td>4/18/1949</td><td>Lill Dale Acres</td><td>2</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-58_381.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 58-384</td><td>4/18/1949</td><td>Lily Dale Acres</td><td>8</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-58_384.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 59-257</td><td>6/8/1949</td><td>unknown</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-59_257.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB I-160</td><td>7/1/1949</td><td>Akin Addition</td><td>5</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-I_160.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB I-155</td><td>7/14/1949</td><td>Davis Subdivision</td><td>3</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-I_155.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB I-171</td><td>8/24/1949</td><td>Broadmoor Addition</td><td>18</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-I_171.pdf" target="_blank" rel="noreferrer noopener">Caucasian<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">MR 62-621</td><td>3/15/1950</td><td>Lily Dale Acres</td><td></td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/MR-62_621.pdf" target="_blank" rel="noreferrer noopener">releasing restrictions<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td class="has-text-align-left" data-align="left">PB I-219</td><td>6/6/1950</td><td>Sutton&#8217;s Second Subdivision</td><td>21</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/BlackHawk/PB-I_219.pdf" target="_blank" rel="noreferrer noopener">blurry scan<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr></tbody></table></div>
         </div>
-    </div>    
+    </main>
+
     <script>
+    // --- Dropdown navigation (WAI-ARIA disclosure pattern) ---
+    // Buttons toggle aria-expanded; Escape and clicking/tabbing away close the menu.
+    const menuButtons = document.querySelectorAll('.tab-link');
 
-      // Function to close the dropdowns
-      function closeDropdowns() {
-        var dropdownContents = document.querySelectorAll(".dropdown-content");
-        dropdownContents.forEach(function (content) {
-          content.style.display = "none";
-        });
-      };  
+    function closeDropdowns(exceptButton) {
+      menuButtons.forEach(function (button) {
+        if (button === exceptButton) { return; }
+        button.setAttribute('aria-expanded', 'false');
+        document.getElementById(button.getAttribute('aria-controls')).hidden = true;
+      });
+    }
 
-      // show dropdown content
-      document.addEventListener("DOMContentLoaded", function() {
-        var tabLinks = document.querySelectorAll(".tab-link");
+    menuButtons.forEach(function (button) {
+      const menu = document.getElementById(button.getAttribute('aria-controls'));
+      button.addEventListener('click', function () {
+        const wasOpen = button.getAttribute('aria-expanded') === 'true';
+        closeDropdowns(button);
+        button.setAttribute('aria-expanded', wasOpen ? 'false' : 'true');
+        menu.hidden = wasOpen;
+      });
+    });
 
-        tabLinks.forEach(function(link) {
-          link.addEventListener("click", function(event) {
-            event.preventDefault();
-            var dropdownContent = this.parentElement.nextElementSibling;
-            if (dropdownContent.style.display === "none" || dropdownContent.style.display === "") {
-              // Close other dropdowns
-              closeDropdowns();
-              dropdownContent.style.display = "block";
-            } else {
-              dropdownContent.style.display = "none";
-            }
-          });
-        });
+    document.addEventListener('click', function (event) {
+      if (!event.target.closest('.dropdown')) { closeDropdowns(); }
+    });
 
-        // Close dropdowns when clicking outside
-        document.addEventListener("click", function(event) {
-          var target = event.target;
-          var isInsideDropdown = target.closest(".dropdown");
-          if (!isInsideDropdown) {
-            closeDropdowns();
-          }
-        });
-        
-      }); 
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        const openButton = document.querySelector('.tab-link[aria-expanded="true"]');
+        if (openButton) {
+          closeDropdowns();
+          openButton.focus();
+        }
+      }
+    });
+
+    document.querySelector('header').addEventListener('focusout', function (event) {
+      if (event.relatedTarget && !event.relatedTarget.closest('.dropdown')) { closeDropdowns(); }
+    });
 
     </script>
   </body>

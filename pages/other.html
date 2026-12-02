@@ -4,294 +4,405 @@
 
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <!-- Set favicon with a .ico file -->
   <link rel="icon" type="image/x-icon" href="../img/favicon.ico">  
   <!-- Give the page a title -->
   <title>Mapping Segregation in Iowa: Other Cities</title>
   <!-- Embed Mulish and Merriweather fonts from Google -->
   <link rel="preconnect" href="https://fonts.gstatic.com">
-  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300&family=Mulish&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Mulish:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
   <!-- All the CSS code goes inside the style tags below -->
   <style>
-    /* style the body */
+    /* ---------- Base layout ---------- */
+    html { height: 100%; }
+
     body {
-      margin: 0px;
-      height: 100%;
+      margin: 0;
+      height: 100vh;
+      height: 100dvh;
       width: 100%;
-    }
-
-    /* Add banner to header background */
-    header {
-      /*background-image: url('background image url here');*/
-      position: fixed;
-      width: 100%;
-      height: 60px;
-      /*background-color: #000000;*/
-      background: linear-gradient(#ac6853, black);
-      box-shadow: 0px 5px 5px black;
-      z-index: 800;
-    }
-
-    /* Set and style fonts for text in map */
-    h1 {
+      display: flex;
+      flex-direction: column;
       font-family: 'Mulish', sans-serif;
-      font-size: 22px;
-      display: inline-block;
-      color: #f7f4ea;
-      margin-top: 0.10em;
-      margin-bottom: 0.0em;
-      margin-left: 0.5em;
-      margin-right: 0;
-      font-weight: normal;
+      line-height: 1.5;
+      color: #1a1a1a;
     }
 
-    h2 {
+    [hidden] { display: none !important; }
+
+    /* Text that is available to screen readers only */
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Skip link: hidden until it receives keyboard focus */
+    .skip-link {
+      position: absolute;
+      left: 0.5rem;
+      top: -4rem;
+      z-index: 3000;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      box-sizing: border-box;
+      padding: 0.6rem 1rem;
+      background: #ffffff;
+      color: #000000;
+      font-weight: 700;
+      border: 2px solid #000000;
+      border-radius: 4px;
+    }
+    .skip-link:focus { top: 0.5rem; }
+
+    /* ---------- Header and navigation ---------- */
+    header {
+      position: relative;
+      z-index: 900;
+      flex: 0 0 auto;
+      box-sizing: border-box;
+      min-height: 60px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.25rem 1rem;
+      padding: 0.25rem 0.75rem;
+      /* darker start color so light header text meets 4.5:1 contrast */
+      background: linear-gradient(#8a4b38, #1a1a1a);
+      box-shadow: 0px 5px 5px black;
+      color: #f7f4ea;
+    }
+
+    .site-name {
+      margin: 0;
+      font-family: 'Mulish', sans-serif;
+      font-size: 1.375rem;
+      line-height: 1.5;
+    }
+
+    .site-name a { display: inline-block; min-height: 44px; box-sizing: border-box; padding: 0.55rem 0; color: #f7f4ea; text-decoration: none; }
+
+    .page-subtitle {
+      margin: 0;
       font-family: 'Merriweather', serif;
-      font-size: 14px;
-      display: inline-block;
+      font-size: 0.875rem;
+      font-weight: 400;
+      line-height: 1.5;
       color: #f7f4ea;
-      margin-top: 0.0em;
-      margin-bottom: 0.0em;
-      margin-left: 0.9em;
-      margin-right: 0;
-      font-weight: normal;
     }
 
-    /* Style for the dropdown container */
-    .dropdown-container {
-        background-color: #fbfbf5;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-        box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
-        padding: 10px;
+    .site-nav { margin-left: auto; }
+
+    .nav-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
     }
 
-    /* Style for the list items */
-    .dropdown-container ul {
-        padding: 0;
-        margin: 0;
+    .tab-link,
+    .nav-link {
+      display: inline-block;
+      box-sizing: border-box;
+      min-height: 44px;
+      padding: 0.6rem 0.7rem;
+      margin: 0;
+      font-family: 'Merriweather', serif;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: #f7f4ea;
+      background: none;
+      border: 0;
+      border-radius: 3px;
+      text-decoration: none;
+      cursor: pointer;
     }
 
-    .dropdown-container ul li {
-        margin-bottom: 0px;
+    /* hover and keyboard focus use more than a color change */
+    .tab-link:hover,
+    .nav-link:hover,
+    .site-name a:hover,
+    .tab-link[aria-expanded="true"] {
+      color: #ffffff;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
-    /* Style for the links */
-    .dropdown-container ul li a {
-        text-decoration: none;
-        color: #333;
+    header a:focus-visible,
+    header button:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 2px;
     }
 
-    /* Style for the links on hover */
-    .dropdown-container ul li a:hover {
-        color: maroon;
-    }
+    .dropdown { position: relative; }
 
-    a {
-      color: maroon;
-    }
-
-    #text {
-      word-wrap: break-word;
-      z-index: 700;
-      position: fixed;
-      top: 60px;
-      right: 0;
+    .dropdown-content {
+      position: absolute;
+      top: 100%;
       left: 0;
-      bottom: 0;
-      background-color: #fffeef;
-      overflow-y: scroll;
-    } 
-    
+      z-index: 1000;
+      margin-top: 2px;
+    }
+
+    /* keep the right-hand menus inside the window */
+    .nav-list > li:nth-last-child(-n+3) .dropdown-content { left: auto; right: 0; }
+
+    .dropdown-container {
+      min-width: 11.5rem;
+      background-color: #fbfbf5;
+      border: 1px solid #767676;
+      border-radius: 4px;
+      box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+      padding: 6px;
+    }
+
+    .dropdown-container ul { list-style: none; padding: 0; margin: 0; }
+
+    .dropdown-container ul li a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      box-sizing: border-box;
+      padding: 0.45rem 0.6rem;
+      font-family: 'Mulish', sans-serif;
+      font-size: 0.9375rem;
+      text-decoration: none;
+      color: #1a1a1a;
+    }
+
+    .dropdown-container ul li a:hover { color: #7a0000; text-decoration: underline; }
+
+    .dropdown-container ul li a[aria-current="page"] { font-weight: 700; }
+
+    .dropdown-container a:focus-visible {
+      outline: 3px solid #005fcc;
+      outline-offset: -3px;
+    }
+
+
+    /* ---------- Text pages ---------- */
+    body { height: auto; min-height: 100vh; background: #fffeef; }
+
+    main { flex: 1 0 auto; background: #fffeef; }
+    main:focus { outline: none; }
+
     #textContent {
-      font-family: 'Merriweather';
+      font-family: 'Merriweather', serif;
       width: 90%;
       max-width: 900px;
       line-height: 1.9;
-      margin: 20px auto;
+      margin: 1.25rem auto 3rem;
+      color: #000000;
     }
 
-    h4 {
+    .page-title {
       font-family: 'Lato', sans-serif;
-      font-weight: 300;
-      font-size: 1.75em;
-      color: #000000;
+      font-weight: 400;
+      font-size: 1.75rem;
+      line-height: 1.5;
+      text-transform: uppercase;
       text-align: center;
-    }
-
-    p {
-      font-family: 'Merriweather', serif;
-      font-size: 16px;
-      /*font-weight: 300;*/
       color: #000000;
-    } 
-    
-    table {
-        font-family: 'Merriweather', serif;
-        font-size: 16px;
-        font-weight: 300;
-        color: #000000;
-        border-collapse: collapse;
-        border-color: black;
-        border: 0.1rem solid #dcd7ca;
-        border-spacing: 0;
-        margin: 4rem 0;
-        width: 100%;
-        overflow: hidden;
+      margin: 1.5rem 0 1rem;
     }
 
-    tr, td {
-        border: 0.1rem solid #dcd7ca;
-        padding: 0.35em;
+    #textContent h2 {
+      font-family: 'Lato', sans-serif;
+      font-weight: 400;
+      font-size: 1.375rem;
+      line-height: 1.5;
+      text-align: center;
+      color: #000000;
+      margin: 2rem 0 0.75rem;
     }
 
+    #textContent p,
+    #textContent li {
+      font-family: 'Merriweather', serif;
+      font-size: 1rem;
+      font-weight: 300;
+      color: #000000;
+    }
+
+    #textContent a { color: #800000; }
+    #textContent a:hover { color: #4d0000; }
+    #textContent a:focus-visible,
+    #textContent iframe:focus-visible { outline: 3px solid #005fcc; outline-offset: 2px; }
+
+    #textContent img { height: auto; max-width: 100%; }
+
+    #textContent table {
+      font-family: 'Merriweather', serif;
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 1.5;
+      color: #000000;
+      border-collapse: collapse;
+      border: 0.1rem solid #dcd7ca;
+      margin: 2rem 0 4rem;
+      width: 100%;
+    }
+    #textContent caption { text-align: left; font-weight: 700; padding: 0.5rem 0; }
+    #textContent th,
+    #textContent td { border: 0.1rem solid #dcd7ca; padding: 0.35em; text-align: left; vertical-align: top; }
+    #textContent thead th { background: #f3eee3; font-weight: 700; }
+    #textContent tbody th { font-weight: 700; }
+
+    .table-scroll { overflow-x: auto; }
   </style>
 </head>
 
 <body>
-    <!-- Header content -->
-    <header>
-      
-      <h1><a style="text-decoration:none; color:inherit" href="../index.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">Mapping Segregation in Iowa</a></h1><br>
-      <h2>Other Cities</h2>
-      
-      <!-- Add a tab for "Information" on the same line and right align -->
-      <div style="margin-right: 10px; float: right; position: relative;" class="dropdown">
-        <h2 style="margin-right: 10px; padding: 0px; display: inline-block"><a style="text-decoration:none; color:inherit" href="introduction.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">About</a></h2>
-      </div>
+  <!-- Header content -->
+  <header>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="site-title">
+      <p class="site-name"><a href="../index.html">Mapping Segregation in Iowa</a></p>
+      <p class="page-subtitle">Other Cities</p>
+    </div>
 
-      <!-- Add a tab for "Learn More" on the same line, right align, and provide a dropdown menu on click -->
-      <div style="margin-right: 10px; float: right; position: relative;" class="dropdown">
-        <h2 style="margin-right: 10px; padding: 0px; display: inline-block"><a class="tab-link" style="text-decoration:none; color:inherit" href="../index.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">Learn More</a></h2>
-        <div class="dropdown-content restrictions-content" style="display: none; position: absolute;">
-          <div class="dropdown-container" style="width: 134px;">
-            <ul style="list-style-type: none; padding: 0;">
-              <li><a href="deedcovs.html">Deed Covenants 101</a></li>
-              <li><a href="lawcovs.html">Covenants and the Law</a></li>
-              <li><a href="mattercovs.html">Why Covenants Matter</a></li>
-              <li><a href="other.html">Other Cities</a></li>
-              <li><a href="resources.html">Resources and Links</a></li>
-            </ul>
-          </div>
-        </div>
-      </div> 
-
-      <!-- Add a tab for "Demographics" on the same line, right align, and provide a dropdown menu on click -->
-      <div style="margin-right: 10px; float: right; position: relative;" class="dropdown">
-        <h2 style="margin-right: 10px; padding: 0px; display: inline-block"><a class="tab-link" style="text-decoration:none; color:inherit" href="other.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">Demographics</a></h2>
-        <div class="dropdown-content restrictions-content" style="display: none; position: absolute;">
-          <div class="dropdown-container" style="width: 134px;">
-            <ul style="list-style-type: none; padding: 0;">
-              <li><a href="demo-bhc.html">Black Hawk County</a></li>
-              <li><a href="demo-jc.html">Johnson County</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>    
-
-      <!-- Add a tab for "Segregation" on the same line, right align, and provide a dropdown menu on click -->
-      <div style="margin-right: 10px; float: right; position: relative;" class="dropdown">
-        <h2 style="margin-right: 10px; padding: 0px; display: inline-block"><a class="tab-link" style="text-decoration:none; color:inherit" href="other.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">Segregation</a></h2>
-        <div class="dropdown-content restrictions-content" style="display: none; position: absolute;">
-          <div class="dropdown-container" style="width: 134px;">
-            <ul style="list-style-type: none; padding: 0;">
-              <li><a href="seg-bhc.html">Black Hawk County</a></li>
-              <li><a href="seg-jc.html">Johnson County</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>      
-
-      <!-- Add a tab for "Restrictions" on the same line, right align, and provide a dropdown menu on click -->
-      <div style="margin-right: 10px; float: right; position: relative;" class="dropdown">
-        <h2 style="margin-right: 10px; padding: 0px; display: inline-block"><a class="tab-link" style="text-decoration:none; color:inherit" href="other.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">Restrictions</a></h2>
-        <div class="dropdown-content restrictions-content" style="display: none; position: absolute;">
-          <div class="dropdown-container" style="width: 134px;">
-            <ul style="list-style-type: none; padding: 0;">
-              <li><a href="restr-bhc.html">Black Hawk County</a></li>
-              <li><a href="restr-jc.html">Johnson County</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>    
-      
-      <!-- Add a tab for "Maps" on the same line, right align, and provide a dropdown menu on click -->
-      <div style="margin-right: 10px; float: right; position: relative;" class="dropdown">
-        <h2 style="margin-right: 10px; padding: 0px; display: inline-block"><a class="tab-link" style="text-decoration:none; color:inherit" href="other.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">Maps</a></h2>
-        <div class="dropdown-content maps-content" style="display: none; position: absolute;">
-          <div class="dropdown-container" style="width: 134px;">
-            <ul style="list-style-type: none; padding: 0;">
+    <nav class="site-nav" aria-label="Main">
+      <ul class="nav-list">
+        <li class="dropdown">
+          <button type="button" class="tab-link" aria-expanded="false" aria-controls="menu-maps">Maps</button>
+          <div class="dropdown-content" id="menu-maps" hidden>
+            <div class="dropdown-container">
+              <ul>
               <li><a href="index-bhc.html">Black Hawk County</a></li>
               <li><a href="index-jc.html">Johnson County</a></li>
               <li><a href="index-lc.html">Linn County</a></li>
               <li><a href="index-pc.html">Polk County</a></li>
               <li><a href="index-dbq.html">Dubuque County</a></li>
               <li><a href="index-sc.html">Scott County</a></li>
-            </ul>
+              </ul>
+            </div>
           </div>
-        </div>
-      </div>           
-
-    </header>
-    <div id="text">
-        <div id="textContent">
-            <h4>OTHER CITIES</h4>
+        </li>
+        <li class="dropdown">
+          <button type="button" class="tab-link" aria-expanded="false" aria-controls="menu-restr">Restrictions</button>
+          <div class="dropdown-content" id="menu-restr" hidden>
+            <div class="dropdown-container">
+              <ul>
+              <li><a href="restr-bhc.html">Black Hawk County</a></li>
+              <li><a href="restr-jc.html">Johnson County</a></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li class="dropdown">
+          <button type="button" class="tab-link" aria-expanded="false" aria-controls="menu-seg">Segregation</button>
+          <div class="dropdown-content" id="menu-seg" hidden>
+            <div class="dropdown-container">
+              <ul>
+              <li><a href="seg-bhc.html">Black Hawk County</a></li>
+              <li><a href="seg-jc.html">Johnson County</a></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li class="dropdown">
+          <button type="button" class="tab-link" aria-expanded="false" aria-controls="menu-demo">Demographics</button>
+          <div class="dropdown-content" id="menu-demo" hidden>
+            <div class="dropdown-container">
+              <ul>
+              <li><a href="demo-bhc.html">Black Hawk County</a></li>
+              <li><a href="demo-jc.html">Johnson County</a></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li class="dropdown">
+          <button type="button" class="tab-link" aria-expanded="false" aria-controls="menu-learn">Learn More</button>
+          <div class="dropdown-content" id="menu-learn" hidden>
+            <div class="dropdown-container">
+              <ul>
+              <li><a href="deedcovs.html">Deed Covenants 101</a></li>
+              <li><a href="lawcovs.html">Covenants and the Law</a></li>
+              <li><a href="mattercovs.html">Why Covenants Matter</a></li>
+              <li><a href="other.html" aria-current="page">Other Cities</a></li>
+              <li><a href="resources.html">Resources and Links</a></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li><a class="nav-link" href="introduction.html">About</a></li>
+      </ul>
+    </nav>
+  </header>
+    <main id="main-content" tabindex="-1">
+      <div id="textContent">
+            <h1 class="page-title">Other Cities</h1>
 
             <p>Race restrictive deed covenants or neighborhood restrictions can be found in most American cities, although their timing, their form, and their language varies by region and by city. Here are some brief sketches of the pattern of race restrictions in other cities.</p>
-            <p style="font-size:14px"><b>Austin</b>: Restrictive deed covenants and public zoning ordinances worked hand-in-hand to deepen racial segregation in Austin. In the first decades of the 20<sup>th</sup> century, private racial restrictions increasingly isolated the City’s Black and Hispanic population into what is known as East Austin which deepened racial segregation in Austin. In the first decades of the 20th century, private racial restrictions excluded those “of African descent”, the swift to a broader restriction against those ‘not of the Caucasian race’ enabled Austin to employ restrictions against its growing Latino population as well. These private restrictions were buttressed by zoning, which both excluded African Americans and Hispanics from many residential areas and converted much of the property in and around East Austin to industrial use. The lasting impact of the segregation was that African Americans and Hispanics had to deal with obstacles in voting, segregation in housing, schools, and other public facilities. Source: Eliot M. Tretter, “<a rel="noreferrer noopener" href="https://repositories.lib.utexas.edu/handle/2152/21232" target="_blank">Austin Restricted: Progressivism, Zoning, Private Racial Covenants, and the Making of a Segregated City&#8221;</a> (Institute for Urban Policy Research and Analysis, 2012).</p>
-            <p style="font-size:14px"><b>Baltimore</b>: Baltimore was an early innovator in racial segregation. In 1910, the Baltimore City Council passed a racial zoning ordinance prohibiting African Americans from moving into majority-white blocks. When the Supreme Court outlawed racial zoning in 1917, developers and homeowners turned to the use of race-restrictive deed covenants to accomplish and sustain segregation. These were employed in the CIty, and in its exclusive suburbs. The Roland Park Company’s Guilford development, for example, prohibited occupancy by “any negro or person of negro extraction.” This company is significant because they spread their ideas to colleges and universities to be taught, as well as to other city developers who then replicated the restrictive agreements. Baltimore’s early history of racial segregation helped strengthen and popularize a culture of restrictions and racial exclusivity in housing, while promoting the belief that blacks devalued property. Source: Paige Glotzer, <a rel="noreferrer noopener" href="http://cup.columbia.edu/book/how-the-suburbs-were-segregated/9780231179997" target="_blank">How the Suburbs Were Segregated: Developers and the Business of Exclusionary Housing, 1890-1960</a> (Columbia University Press, 2020)</p>
-            <p style="font-size:14px"><b>Chicago</b>: Race restrictive covenants were first used in Chicago in 1916 and were widespread by 1947.&nbsp; Contemporary estimates put the reach of restrictions at between 50 and 80 percent of the city’s residential property base.&nbsp; Many of Chicago’s restrictive covenants were not set to expire until the 1980s in some cases (although they were unenforceable after 1947 and fully illegal after 1968). Chicago’s race restrictive covenants typically stated that the property “Shall not be occupied by anyone who is not Caucasian.”&nbsp; They had the effect of drawing a stark color line between north and south Chicago, and between the city of Chicago and its suburbs. Source: &#8220;<a rel="noreferrer noopener" aria-label="Racial Restriction and Housing Discrimination in the Chicagoland Area (opens in a new tab)" href="http://digitalchicagohistory.org/exhibits/show/restricted-chicago/restrictive_covenants" target="_blank">Racial Restriction and Housing Discrimination in the Chicagoland Area</a>,&#8221; Digital Chicago (Lake Forest College).</p>
-            <p style="font-size:14px"><b>Kansas City</b>: In Kansas City, racial covenants followed a similar pattern as those in St. Louis; one set of restrictions cobbled together by petition in older neighborhoods facing the threat of racial transition; another drafted by subdivision developers to maintain the exclusivity of new developments. The developer J.C. Nichols, whose homes in Kansas City’s “Country Club” district were sold with the restriction that&nbsp; &#8216;none of the lots hereby restricted may be conveyed to, used, owned, nor occupied by Negroes as owners or tenants,” played a central role in restricting racial occupancy across much of south Kansas City.&nbsp; On the Kansas side of the metropolitan area, covenants restricted 96 percent of properties in new subdivisions; on the Missouri side, restrictions reach between two-thirds and three-quarters of subdivision properties.&nbsp; Source: Kevin Fox Gotham, “<a href="http://www.robblaw.com/PDFs/P378.pdf">Urban Space, Restrictive Covenants and the Origins of Racial Residential Segregation in a US City, 1900-50</a>,” <em>International Journal of Urban and Regional Research</em> 24:3 (2000).</p>
-            <p style="font-size:14px"><b>Milwaukee</b>: Race restrictive covenants were widely used by developers in the Milwaukee suburbs through the 1920s and 1930s. Samples of subdivision deeds and plats show that these agreements were common in the suburbs such as Wauwatosa.&nbsp; Most of these covenants, at least on paper, ran well past the <em>Shelly v Kraemer </em>decision (1947) into the 1960s and 1970s. &nbsp;The racial restriction on the George T. Hansen subdivision in south Milwaukee had an expiration date of January 2024. Most covenants stated that people “not of the white/Caucasian race” could not own, lease, or rent the stated properties. Most of the covenants only allowed non-white occupancy for domestic servants. &nbsp;Source:  Lois Quinn, &#8220;<a rel="noreferrer noopener" aria-label="Racially Restrictive Covenants: The Making of All-White Suburbs in Milwaukee County  (opens in a new tab)" href="https://dc.uwm.edu/cgi/viewcontent.cgi?article=1177&amp;context=eti_pubs" target="_blank">Racially Restrictive Covenants: The Making of All-White Suburbs in Milwaukee County </a>(UW-Milwaukee Employment and Training Institute, 1979).</p>
-            <p style="font-size:14px"><b>Minneapolis</b>: In Minneapolis, racial restrictions began in 1910 and proliferated during the 1930s and 1940s. These restrictions were mostly attached to new subdivisions in Minneapolis, such as a development on Lake of the Isles stating that no houses &#8220;be conveyed mortgaged or leased to any person or persons of Chinese, Japanese, Moorish, Turkish, Negro, Mongolian, Semitic or African blood or descent.” &nbsp;The spread of covenants on the east side of Minneapolis relegated virtually all of the City’s small but growing black community to neighborhoods west of the Mississippi River, and effectively eradicated pockets of black occupancy in northeastern g Lake Harriet. Source: Kirsten Delegard et al, <a rel="noreferrer noopener" aria-label="Mapping Prejudice (opens in a new tab)" href="https://www.mappingprejudice.org/index.html" target="_blank">Mapping Prejudice</a> (University of Minnesota Libraries). </p>
-            <p style="font-size:14px"><b>Oxnard</b>: The city of Oxnard, California was constructed by white planners and laid out in a way that intentionally segregated and disenfranchised its Mexican residents. Oxnard’s covenants primarily focused on Mexican residents who were not immigrants, but were as native to Oxnard as the white residents. Racial restrictions for housing were divided by the railroad tracks; Mexicans to the east and Caucasians to the west. Housing was controlled by deed covenants stating that residents of these houses must be Caucasian unless they are living there as a servant to the Caucasian occupant. Residential segregation, in turn, was reinforced by school segregation, shaping not just residential opportunity but economic opportunity as well. The racial divisions were apparent and had been preserved by members of the community. In fact, property guidelines which regulated who could purchase to reside on a housing lot in particular areas of town were well-known throughout the city limits. Children growing up in Oxnard were well aware of “other side of the tracks” boundaries which governed their everyday lives and opportunities. Mexican residents felt they were not of the right socioeconomic status to go into certain businesses, the white owners and patrons would not serve them anyway. Racial restrictions on housing in Oxnard, California were neither the beginning nor the end of racism and prejudice within the city’s limits. After Shelley v Kramer made formal restrictions unenforceable, white residents and civic leaders sustained this segregation by other means. Source: Garcia, David. <a href="https://www.ucpress.edu/book/9780520296879/strategies-of-segregation#:~:text=Strategies%20of%20Segregation%20unearths%20the,1903%20to%201974%2C%20David%20G.https://www.ucpress.edu/book/9780520296879/strategies-of-segregation#:~:text=Strategies%20of%20Segregation%20unearths%20the,1903%20to%201974%2C%20David%20G.">Strategies of Segregation</a> (University of California Press, 2018).</p>
-            <p style="font-size:14px"><b>St. Louis</b>: In St. Louis, the first racial restrictions were placed in the 1890s, but most were drawn up between 1920 and the early 1940s. The City saw two patterns of restriction: On the north side, surrounding the older African-American neighborhood of “The Ville,” neighborhood restrictions (more than 400 of them) were assembled by petition, with the St. Louis Real Estate Exchange taking the lead. The “uniform restriction agreement” in wide use in St. Louis by the early 1930s sought to “preserve the character of said neighborhood as a desirable place of residence for persons of the Caucasian Race” holding that homeowners could not “erect, maintain, operate, or permit to be erected, maintained or operated any slaughterhouse, junk shop or rag-picking establishment” or “sell, convey, lease, or rent to a negro or negroes.”  On the City’s south side, and in the suburbs of St. Louis County, restrictions were larger scale, and imposed by the developers of new subdivisions. By 1945, such restrictions covered nearly a third of all residential properties in the City. Source: Colin Gordon, &#8220;Dividing the City: Race Restrictive Covenants and the Architecture of Segregation in St. Louis,&#8221; <em>Journal of Urban History </em>(2021); and <em>Mapping Decline: St. Louis and the Fate of the American City</em> (PennPress, 2008); and <a rel="noreferrer noopener" aria-label="accompanying web resources (opens in a new tab)" href="http://mappingdecline.lib.uiowa.edu/" target="_blank">accompanying web resources</a>.</p>
-            <p style="font-size:14px"><b>San Francisco</b>: In San Francisco, racial restrictions against Asian Americans developed after the 1906 earthquake. The need for large-scale rebuilding allowed for exclusive developments to be built in the city center, rather than on the suburban fringe. Developers took the opportunity to create white-only suburbs like Presidio Terrace. Presidio Terrace was designed as both an exclusive enclave of white-only residence, and as a means of stemming the Asian American community settlement into the nearby Western Addition. Advertisements for Presidio Terrace promised protection from the “Japanese invasion.” The development’s development’s marketing brochure “Object Lessons in Home Building” promised that “ no lots can be improved, sold or leased for business purposes, and no one but those of the Caucasian race can occupy any building in the Terrace.” Covenants assured white residents of racial homogeneity away from “unruly and disorderly” Japanese neighbors and Chinese laundries. Californian public policy further alienated and disadvantaged Asian Americans. The 1913 and 1920 Alien Land Law Acts excluded Asian immigrants from naturalization and property ownership, severely limiting their legal rights and economic opportunities for generations. These stereotypes and discrimination reflect white America’s broader anti-Asian sentiments and policies that created Japanese internment camps during World War II and continues to harm Asian Americans today. Horiuchi, Lynne. &#8220;<a rel="noreferrer noopener" href="https://www.jstor.org/stable/433237550" target="_blank">Object Lessons In Home Building: Racialized Real Estate Marketing In San Francisco.</a>&#8221; <em>Landscape Journal</em> 26 (2007).</p>
-            <p style="font-size:14px"><b>Seattle</b>: In Seattle, racially restrictive covenants were used extensively between the early 1920s and the late 1940s. Through the early 1920s, restrictive agreements—pursued by developers and homeowners&#8211;defined a segregated area in central Seattle east of the ship canal. Many restrictions prohibited “Hebrew, Ethiopian, and Malayan” ancestry from residing in the Capital Hill, Queen Anne, and other districts around central Seattle (even “Aryan only” restrictions were in place into the late 1940s). Suburbs to the North, South and West were restricted, confining restricted populations to south and east central Seattle—including the Central District and Chinatown.&nbsp; Forty years of restrictions dramatically affected Seattle and their impact can still be seen today. Source: Catherine Silva, Enforcing Neighborhood Segregatation in Seattle, <a rel="noreferrer noopener" aria-label="Segregated Seattle (opens in a new tab)" href="https://depts.washington.edu/civilr/segregated.htm" target="_blank">Segregated Seattle</a> (Seattle Civil Rights and Labor History Project).</p>
-            <p style="font-size:14px"><b>Shaker Heights</b>: Shaker Heights, Ohio, like many American suburbs developed in the early 1900s, promised an escape from the city to an exclusive, upper-class neighborhood. Developed by the Van Sweringen Company between 1905 and 1912, Shaker Heights used design standards and other restrictions to protect property values. While the developers did not impose explicit racial restrictions, in 1925 they responded to the threat of “social invasion” by adding a clause (Restriction #5) requiring that any potential buyers of a property had to be approved by either the developer or a majority of other owners. Restriction #5 relied upon The Shaker Heights Protective Association, which used an onerous application process and neighborhood votes to weed out undesirable residents. These “undesirable” neighbors, in practice, were mostly African Americans and Jews. A working alliance was forged between African Americans and Jews to challenge the community restriction, which ultimately yielded integration beginning in the 1960s. Today, Shaker Heights boasts a significant level of integration of homeowners of a multitude of ethnic groups. Source: Virginia P. Dawson, <a href="https://doi.org/10.1177/1538513218791466">“Protection from Undesirable Neighbors: The Use of Deed Restrictions in Shaker Heights, Ohio.,”</a> <em>Journal of Planning History</em> (2018).</p>
-            <p style="font-size:14px"><b>Washington</b>: In Washington D.C., the earliest racial restrictions were established during the early 1900s as the black population of the city was rapidly growing. Restrictive deed covenants were used by developers to prevent the black population from entering the newly expanding subdivisions outside of the city to confine them to substandard living arrangements in the older districts of the city. Starting in the early 1920s, many pre-existing neighborhoods and lots were also restricted by use of African Americans through petition-based covenants. These petitions were often organized by neighborhood associations. The language of these covenants and petitions included phrases such as “ . . . shall not be transferred, occupied, sold to . . . to negros, or anyone having negro blood.” Many of these covenants and petitions were enforced by neighborhood residents well into the late 1950s. Source: <a rel="noreferrer noopener" aria-label="Mapping Segregation in Washington DC (opens in a new tab)" href="https://www.mappingsegregationdc.org/" target="_blank">Mapping Segregation in Washington DC</a> (Prologue DC, 2017).</p>
+            <p style="font-size:0.875rem"><b>Austin</b>: Restrictive deed covenants and public zoning ordinances worked hand-in-hand to deepen racial segregation in Austin. In the first decades of the 20<sup>th</sup> century, private racial restrictions increasingly isolated the City’s Black and Hispanic population into what is known as East Austin which deepened racial segregation in Austin. In the first decades of the 20th century, private racial restrictions excluded those “of African descent”, the swift to a broader restriction against those ‘not of the Caucasian race’ enabled Austin to employ restrictions against its growing Latino population as well. These private restrictions were buttressed by zoning, which both excluded African Americans and Hispanics from many residential areas and converted much of the property in and around East Austin to industrial use. The lasting impact of the segregation was that African Americans and Hispanics had to deal with obstacles in voting, segregation in housing, schools, and other public facilities. Source: Eliot M. Tretter, “<a rel="noreferrer noopener" href="https://repositories.lib.utexas.edu/handle/2152/21232" target="_blank">Austin Restricted: Progressivism, Zoning, Private Racial Covenants, and the Making of a Segregated City&#8221;<span class="visually-hidden"> (opens in a new tab)</span></a> (Institute for Urban Policy Research and Analysis, 2012).</p>
+            <p style="font-size:0.875rem"><b>Baltimore</b>: Baltimore was an early innovator in racial segregation. In 1910, the Baltimore City Council passed a racial zoning ordinance prohibiting African Americans from moving into majority-white blocks. When the Supreme Court outlawed racial zoning in 1917, developers and homeowners turned to the use of race-restrictive deed covenants to accomplish and sustain segregation. These were employed in the CIty, and in its exclusive suburbs. The Roland Park Company’s Guilford development, for example, prohibited occupancy by “any negro or person of negro extraction.” This company is significant because they spread their ideas to colleges and universities to be taught, as well as to other city developers who then replicated the restrictive agreements. Baltimore’s early history of racial segregation helped strengthen and popularize a culture of restrictions and racial exclusivity in housing, while promoting the belief that blacks devalued property. Source: Paige Glotzer, <a rel="noreferrer noopener" href="http://cup.columbia.edu/book/how-the-suburbs-were-segregated/9780231179997" target="_blank">How the Suburbs Were Segregated: Developers and the Business of Exclusionary Housing, 1890-1960<span class="visually-hidden"> (opens in a new tab)</span></a> (Columbia University Press, 2020)</p>
+            <p style="font-size:0.875rem"><b>Chicago</b>: Race restrictive covenants were first used in Chicago in 1916 and were widespread by 1947.&nbsp; Contemporary estimates put the reach of restrictions at between 50 and 80 percent of the city’s residential property base.&nbsp; Many of Chicago’s restrictive covenants were not set to expire until the 1980s in some cases (although they were unenforceable after 1947 and fully illegal after 1968). Chicago’s race restrictive covenants typically stated that the property “Shall not be occupied by anyone who is not Caucasian.”&nbsp; They had the effect of drawing a stark color line between north and south Chicago, and between the city of Chicago and its suburbs. Source: &#8220;<a rel="noreferrer noopener" href="http://digitalchicagohistory.org/exhibits/show/restricted-chicago/restrictive_covenants" target="_blank">Racial Restriction and Housing Discrimination in the Chicagoland Area<span class="visually-hidden"> (opens in a new tab)</span></a>,&#8221; Digital Chicago (Lake Forest College).</p>
+            <p style="font-size:0.875rem"><b>Kansas City</b>: In Kansas City, racial covenants followed a similar pattern as those in St. Louis; one set of restrictions cobbled together by petition in older neighborhoods facing the threat of racial transition; another drafted by subdivision developers to maintain the exclusivity of new developments. The developer J.C. Nichols, whose homes in Kansas City’s “Country Club” district were sold with the restriction that&nbsp; &#8216;none of the lots hereby restricted may be conveyed to, used, owned, nor occupied by Negroes as owners or tenants,” played a central role in restricting racial occupancy across much of south Kansas City.&nbsp; On the Kansas side of the metropolitan area, covenants restricted 96 percent of properties in new subdivisions; on the Missouri side, restrictions reach between two-thirds and three-quarters of subdivision properties.&nbsp; Source: Kevin Fox Gotham, “<a href="http://www.robblaw.com/PDFs/P378.pdf">Urban Space, Restrictive Covenants and the Origins of Racial Residential Segregation in a US City, 1900-50</a>,” <em>International Journal of Urban and Regional Research</em> 24:3 (2000).</p>
+            <p style="font-size:0.875rem"><b>Milwaukee</b>: Race restrictive covenants were widely used by developers in the Milwaukee suburbs through the 1920s and 1930s. Samples of subdivision deeds and plats show that these agreements were common in the suburbs such as Wauwatosa.&nbsp; Most of these covenants, at least on paper, ran well past the <em>Shelly v Kraemer </em>decision (1947) into the 1960s and 1970s. &nbsp;The racial restriction on the George T. Hansen subdivision in south Milwaukee had an expiration date of January 2024. Most covenants stated that people “not of the white/Caucasian race” could not own, lease, or rent the stated properties. Most of the covenants only allowed non-white occupancy for domestic servants. &nbsp;Source:  Lois Quinn, &#8220;<a rel="noreferrer noopener" href="https://dc.uwm.edu/cgi/viewcontent.cgi?article=1177&amp;context=eti_pubs" target="_blank">Racially Restrictive Covenants: The Making of All-White Suburbs in Milwaukee County <span class="visually-hidden"> (opens in a new tab)</span></a>(UW-Milwaukee Employment and Training Institute, 1979).</p>
+            <p style="font-size:0.875rem"><b>Minneapolis</b>: In Minneapolis, racial restrictions began in 1910 and proliferated during the 1930s and 1940s. These restrictions were mostly attached to new subdivisions in Minneapolis, such as a development on Lake of the Isles stating that no houses &#8220;be conveyed mortgaged or leased to any person or persons of Chinese, Japanese, Moorish, Turkish, Negro, Mongolian, Semitic or African blood or descent.” &nbsp;The spread of covenants on the east side of Minneapolis relegated virtually all of the City’s small but growing black community to neighborhoods west of the Mississippi River, and effectively eradicated pockets of black occupancy in northeastern g Lake Harriet. Source: Kirsten Delegard et al, <a rel="noreferrer noopener" href="https://www.mappingprejudice.org/index.html" target="_blank">Mapping Prejudice<span class="visually-hidden"> (opens in a new tab)</span></a> (University of Minnesota Libraries). </p>
+            <p style="font-size:0.875rem"><b>Oxnard</b>: The city of Oxnard, California was constructed by white planners and laid out in a way that intentionally segregated and disenfranchised its Mexican residents. Oxnard’s covenants primarily focused on Mexican residents who were not immigrants, but were as native to Oxnard as the white residents. Racial restrictions for housing were divided by the railroad tracks; Mexicans to the east and Caucasians to the west. Housing was controlled by deed covenants stating that residents of these houses must be Caucasian unless they are living there as a servant to the Caucasian occupant. Residential segregation, in turn, was reinforced by school segregation, shaping not just residential opportunity but economic opportunity as well. The racial divisions were apparent and had been preserved by members of the community. In fact, property guidelines which regulated who could purchase to reside on a housing lot in particular areas of town were well-known throughout the city limits. Children growing up in Oxnard were well aware of “other side of the tracks” boundaries which governed their everyday lives and opportunities. Mexican residents felt they were not of the right socioeconomic status to go into certain businesses, the white owners and patrons would not serve them anyway. Racial restrictions on housing in Oxnard, California were neither the beginning nor the end of racism and prejudice within the city’s limits. After Shelley v Kramer made formal restrictions unenforceable, white residents and civic leaders sustained this segregation by other means. Source: Garcia, David. <a href="https://www.ucpress.edu/book/9780520296879/strategies-of-segregation#:~:text=Strategies%20of%20Segregation%20unearths%20the,1903%20to%201974%2C%20David%20G.https://www.ucpress.edu/book/9780520296879/strategies-of-segregation#:~:text=Strategies%20of%20Segregation%20unearths%20the,1903%20to%201974%2C%20David%20G.">Strategies of Segregation</a> (University of California Press, 2018).</p>
+            <p style="font-size:0.875rem"><b>St. Louis</b>: In St. Louis, the first racial restrictions were placed in the 1890s, but most were drawn up between 1920 and the early 1940s. The City saw two patterns of restriction: On the north side, surrounding the older African-American neighborhood of “The Ville,” neighborhood restrictions (more than 400 of them) were assembled by petition, with the St. Louis Real Estate Exchange taking the lead. The “uniform restriction agreement” in wide use in St. Louis by the early 1930s sought to “preserve the character of said neighborhood as a desirable place of residence for persons of the Caucasian Race” holding that homeowners could not “erect, maintain, operate, or permit to be erected, maintained or operated any slaughterhouse, junk shop or rag-picking establishment” or “sell, convey, lease, or rent to a negro or negroes.”  On the City’s south side, and in the suburbs of St. Louis County, restrictions were larger scale, and imposed by the developers of new subdivisions. By 1945, such restrictions covered nearly a third of all residential properties in the City. Source: Colin Gordon, &#8220;Dividing the City: Race Restrictive Covenants and the Architecture of Segregation in St. Louis,&#8221; <em>Journal of Urban History </em>(2021); and <em>Mapping Decline: St. Louis and the Fate of the American City</em> (PennPress, 2008); and <a rel="noreferrer noopener" href="http://mappingdecline.lib.uiowa.edu/" target="_blank">accompanying web resources<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+            <p style="font-size:0.875rem"><b>San Francisco</b>: In San Francisco, racial restrictions against Asian Americans developed after the 1906 earthquake. The need for large-scale rebuilding allowed for exclusive developments to be built in the city center, rather than on the suburban fringe. Developers took the opportunity to create white-only suburbs like Presidio Terrace. Presidio Terrace was designed as both an exclusive enclave of white-only residence, and as a means of stemming the Asian American community settlement into the nearby Western Addition. Advertisements for Presidio Terrace promised protection from the “Japanese invasion.” The development’s development’s marketing brochure “Object Lessons in Home Building” promised that “ no lots can be improved, sold or leased for business purposes, and no one but those of the Caucasian race can occupy any building in the Terrace.” Covenants assured white residents of racial homogeneity away from “unruly and disorderly” Japanese neighbors and Chinese laundries. Californian public policy further alienated and disadvantaged Asian Americans. The 1913 and 1920 Alien Land Law Acts excluded Asian immigrants from naturalization and property ownership, severely limiting their legal rights and economic opportunities for generations. These stereotypes and discrimination reflect white America’s broader anti-Asian sentiments and policies that created Japanese internment camps during World War II and continues to harm Asian Americans today. Horiuchi, Lynne. &#8220;<a rel="noreferrer noopener" href="https://www.jstor.org/stable/433237550" target="_blank">Object Lessons In Home Building: Racialized Real Estate Marketing In San Francisco.<span class="visually-hidden"> (opens in a new tab)</span></a>&#8221; <em>Landscape Journal</em> 26 (2007).</p>
+            <p style="font-size:0.875rem"><b>Seattle</b>: In Seattle, racially restrictive covenants were used extensively between the early 1920s and the late 1940s. Through the early 1920s, restrictive agreements—pursued by developers and homeowners&#8211;defined a segregated area in central Seattle east of the ship canal. Many restrictions prohibited “Hebrew, Ethiopian, and Malayan” ancestry from residing in the Capital Hill, Queen Anne, and other districts around central Seattle (even “Aryan only” restrictions were in place into the late 1940s). Suburbs to the North, South and West were restricted, confining restricted populations to south and east central Seattle—including the Central District and Chinatown.&nbsp; Forty years of restrictions dramatically affected Seattle and their impact can still be seen today. Source: Catherine Silva, Enforcing Neighborhood Segregatation in Seattle, <a rel="noreferrer noopener" href="https://depts.washington.edu/civilr/segregated.htm" target="_blank">Segregated Seattle<span class="visually-hidden"> (opens in a new tab)</span></a> (Seattle Civil Rights and Labor History Project).</p>
+            <p style="font-size:0.875rem"><b>Shaker Heights</b>: Shaker Heights, Ohio, like many American suburbs developed in the early 1900s, promised an escape from the city to an exclusive, upper-class neighborhood. Developed by the Van Sweringen Company between 1905 and 1912, Shaker Heights used design standards and other restrictions to protect property values. While the developers did not impose explicit racial restrictions, in 1925 they responded to the threat of “social invasion” by adding a clause (Restriction #5) requiring that any potential buyers of a property had to be approved by either the developer or a majority of other owners. Restriction #5 relied upon The Shaker Heights Protective Association, which used an onerous application process and neighborhood votes to weed out undesirable residents. These “undesirable” neighbors, in practice, were mostly African Americans and Jews. A working alliance was forged between African Americans and Jews to challenge the community restriction, which ultimately yielded integration beginning in the 1960s. Today, Shaker Heights boasts a significant level of integration of homeowners of a multitude of ethnic groups. Source: Virginia P. Dawson, <a href="https://doi.org/10.1177/1538513218791466">“Protection from Undesirable Neighbors: The Use of Deed Restrictions in Shaker Heights, Ohio.,”</a> <em>Journal of Planning History</em> (2018).</p>
+            <p style="font-size:0.875rem"><b>Washington</b>: In Washington D.C., the earliest racial restrictions were established during the early 1900s as the black population of the city was rapidly growing. Restrictive deed covenants were used by developers to prevent the black population from entering the newly expanding subdivisions outside of the city to confine them to substandard living arrangements in the older districts of the city. Starting in the early 1920s, many pre-existing neighborhoods and lots were also restricted by use of African Americans through petition-based covenants. These petitions were often organized by neighborhood associations. The language of these covenants and petitions included phrases such as “ . . . shall not be transferred, occupied, sold to . . . to negros, or anyone having negro blood.” Many of these covenants and petitions were enforced by neighborhood residents well into the late 1950s. Source: <a rel="noreferrer noopener" href="https://www.mappingsegregationdc.org/" target="_blank">Mapping Segregation in Washington DC<span class="visually-hidden"> (opens in a new tab)</span></a> (Prologue DC, 2017).</p>
         
         </div>
-    </div>    
+    </main>
+
     <script>
+    // --- Dropdown navigation (WAI-ARIA disclosure pattern) ---
+    // Buttons toggle aria-expanded; Escape and clicking/tabbing away close the menu.
+    const menuButtons = document.querySelectorAll('.tab-link');
 
-      // Function to close the dropdowns
-      function closeDropdowns() {
-        var dropdownContents = document.querySelectorAll(".dropdown-content");
-        dropdownContents.forEach(function (content) {
-          content.style.display = "none";
-        });
-      };  
+    function closeDropdowns(exceptButton) {
+      menuButtons.forEach(function (button) {
+        if (button === exceptButton) { return; }
+        button.setAttribute('aria-expanded', 'false');
+        document.getElementById(button.getAttribute('aria-controls')).hidden = true;
+      });
+    }
 
-      // show dropdown content
-      document.addEventListener("DOMContentLoaded", function() {
-        var tabLinks = document.querySelectorAll(".tab-link");
+    menuButtons.forEach(function (button) {
+      const menu = document.getElementById(button.getAttribute('aria-controls'));
+      button.addEventListener('click', function () {
+        const wasOpen = button.getAttribute('aria-expanded') === 'true';
+        closeDropdowns(button);
+        button.setAttribute('aria-expanded', wasOpen ? 'false' : 'true');
+        menu.hidden = wasOpen;
+      });
+    });
 
-        tabLinks.forEach(function(link) {
-          link.addEventListener("click", function(event) {
-            event.preventDefault();
-            var dropdownContent = this.parentElement.nextElementSibling;
-            if (dropdownContent.style.display === "none" || dropdownContent.style.display === "") {
-              // Close other dropdowns
-              closeDropdowns();
-              dropdownContent.style.display = "block";
-            } else {
-              dropdownContent.style.display = "none";
-            }
-          });
-        });
+    document.addEventListener('click', function (event) {
+      if (!event.target.closest('.dropdown')) { closeDropdowns(); }
+    });
 
-        // Close dropdowns when clicking outside
-        document.addEventListener("click", function(event) {
-          var target = event.target;
-          var isInsideDropdown = target.closest(".dropdown");
-          if (!isInsideDropdown) {
-            closeDropdowns();
-          }
-        });
-        
-      }); 
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        const openButton = document.querySelector('.tab-link[aria-expanded="true"]');
+        if (openButton) {
+          closeDropdowns();
+          openButton.focus();
+        }
+      }
+    });
+
+    document.querySelector('header').addEventListener('focusout', function (event) {
+      if (event.relatedTarget && !event.relatedTarget.closest('.dropdown')) { closeDropdowns(); }
+    });
 
     </script>
   </body>

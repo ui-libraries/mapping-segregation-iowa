@@ -4,284 +4,396 @@
 
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <!-- Set favicon with a .ico file -->
   <link rel="icon" type="image/x-icon" href="../img/favicon.ico">  
   <!-- Give the page a title -->
   <title>Mapping Segregation in Iowa: Johnson County Restrictions</title>
   <!-- Embed Mulish and Merriweather fonts from Google -->
   <link rel="preconnect" href="https://fonts.gstatic.com">
-  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300&family=Mulish&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Mulish:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
   <!-- All the CSS code goes inside the style tags below -->
   <style>
-    /* style the body */
+    /* ---------- Base layout ---------- */
+    html { height: 100%; }
+
     body {
-      margin: 0px;
-      height: 100%;
+      margin: 0;
+      height: 100vh;
+      height: 100dvh;
       width: 100%;
-    }
-
-    /* Add banner to header background */
-    header {
-      /*background-image: url('background image url here');*/
-      position: fixed;
-      width: 100%;
-      height: 60px;
-      /*background-color: #000000;*/
-      background: linear-gradient(#ac6853, black);
-      box-shadow: 0px 5px 5px black;
-      z-index: 800;
-    }
-
-    /* Set and style fonts for text in map */
-    h1 {
+      display: flex;
+      flex-direction: column;
       font-family: 'Mulish', sans-serif;
-      font-size: 22px;
-      display: inline-block;
-      color: #f7f4ea;
-      margin-top: 0.10em;
-      margin-bottom: 0.0em;
-      margin-left: 0.5em;
-      margin-right: 0;
-      font-weight: normal;
+      line-height: 1.5;
+      color: #1a1a1a;
     }
 
-    h2 {
+    [hidden] { display: none !important; }
+
+    /* Text that is available to screen readers only */
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Skip link: hidden until it receives keyboard focus */
+    .skip-link {
+      position: absolute;
+      left: 0.5rem;
+      top: -4rem;
+      z-index: 3000;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      box-sizing: border-box;
+      padding: 0.6rem 1rem;
+      background: #ffffff;
+      color: #000000;
+      font-weight: 700;
+      border: 2px solid #000000;
+      border-radius: 4px;
+    }
+    .skip-link:focus { top: 0.5rem; }
+
+    /* ---------- Header and navigation ---------- */
+    header {
+      position: relative;
+      z-index: 900;
+      flex: 0 0 auto;
+      box-sizing: border-box;
+      min-height: 60px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.25rem 1rem;
+      padding: 0.25rem 0.75rem;
+      /* darker start color so light header text meets 4.5:1 contrast */
+      background: linear-gradient(#8a4b38, #1a1a1a);
+      box-shadow: 0px 5px 5px black;
+      color: #f7f4ea;
+    }
+
+    .site-name {
+      margin: 0;
+      font-family: 'Mulish', sans-serif;
+      font-size: 1.375rem;
+      line-height: 1.5;
+    }
+
+    .site-name a { display: inline-block; min-height: 44px; box-sizing: border-box; padding: 0.55rem 0; color: #f7f4ea; text-decoration: none; }
+
+    .page-subtitle {
+      margin: 0;
       font-family: 'Merriweather', serif;
-      font-size: 14px;
-      display: inline-block;
+      font-size: 0.875rem;
+      font-weight: 400;
+      line-height: 1.5;
       color: #f7f4ea;
-      margin-top: 0.0em;
-      margin-bottom: 0.0em;
-      margin-left: 0.9em;
-      margin-right: 0;
-      font-weight: normal;
     }
 
-    /* Style for the dropdown container */
-    .dropdown-container {
-        background-color: #fbfbf5;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-        box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
-        padding: 10px;
+    .site-nav { margin-left: auto; }
+
+    .nav-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
     }
 
-    /* Style for the list items */
-    .dropdown-container ul {
-        padding: 0;
-        margin: 0;
+    .tab-link,
+    .nav-link {
+      display: inline-block;
+      box-sizing: border-box;
+      min-height: 44px;
+      padding: 0.6rem 0.7rem;
+      margin: 0;
+      font-family: 'Merriweather', serif;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: #f7f4ea;
+      background: none;
+      border: 0;
+      border-radius: 3px;
+      text-decoration: none;
+      cursor: pointer;
     }
 
-    .dropdown-container ul li {
-        margin-bottom: 0px;
+    /* hover and keyboard focus use more than a color change */
+    .tab-link:hover,
+    .nav-link:hover,
+    .site-name a:hover,
+    .tab-link[aria-expanded="true"] {
+      color: #ffffff;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
-    /* Style for the links */
-    .dropdown-container ul li a {
-        text-decoration: none;
-        color: #333;
+    header a:focus-visible,
+    header button:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 2px;
     }
 
-    /* Style for the links on hover */
-    .dropdown-container ul li a:hover {
-        color: maroon;
-    }
+    .dropdown { position: relative; }
 
-    a {
-      color: maroon;
-    }
-
-    #text {
-      word-wrap: break-word;
-      z-index: 700;
-      position: fixed;
-      top: 60px;
-      right: 0;
+    .dropdown-content {
+      position: absolute;
+      top: 100%;
       left: 0;
-      bottom: 0;
-      background-color: #fffeef;
-      overflow-y: scroll;
-    } 
-    
+      z-index: 1000;
+      margin-top: 2px;
+    }
+
+    /* keep the right-hand menus inside the window */
+    .nav-list > li:nth-last-child(-n+3) .dropdown-content { left: auto; right: 0; }
+
+    .dropdown-container {
+      min-width: 11.5rem;
+      background-color: #fbfbf5;
+      border: 1px solid #767676;
+      border-radius: 4px;
+      box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+      padding: 6px;
+    }
+
+    .dropdown-container ul { list-style: none; padding: 0; margin: 0; }
+
+    .dropdown-container ul li a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      box-sizing: border-box;
+      padding: 0.45rem 0.6rem;
+      font-family: 'Mulish', sans-serif;
+      font-size: 0.9375rem;
+      text-decoration: none;
+      color: #1a1a1a;
+    }
+
+    .dropdown-container ul li a:hover { color: #7a0000; text-decoration: underline; }
+
+    .dropdown-container ul li a[aria-current="page"] { font-weight: 700; }
+
+    .dropdown-container a:focus-visible {
+      outline: 3px solid #005fcc;
+      outline-offset: -3px;
+    }
+
+
+    /* ---------- Text pages ---------- */
+    body { height: auto; min-height: 100vh; background: #fffeef; }
+
+    main { flex: 1 0 auto; background: #fffeef; }
+    main:focus { outline: none; }
+
     #textContent {
-      font-family: 'Merriweather';
+      font-family: 'Merriweather', serif;
       width: 90%;
       max-width: 900px;
       line-height: 1.9;
-      margin: 20px auto;
+      margin: 1.25rem auto 3rem;
+      color: #000000;
     }
 
-    h4 {
+    .page-title {
       font-family: 'Lato', sans-serif;
-      font-weight: 300;
-      font-size: 1.75em;
-      color: #000000;
+      font-weight: 400;
+      font-size: 1.75rem;
+      line-height: 1.5;
+      text-transform: uppercase;
       text-align: center;
+      color: #000000;
+      margin: 1.5rem 0 1rem;
     }
 
-    p {
+    #textContent h2 {
+      font-family: 'Lato', sans-serif;
+      font-weight: 400;
+      font-size: 1.375rem;
+      line-height: 1.5;
+      text-align: center;
+      color: #000000;
+      margin: 2rem 0 0.75rem;
+    }
+
+    #textContent p,
+    #textContent li {
       font-family: 'Merriweather', serif;
-      font-size: 16px;
+      font-size: 1rem;
       font-weight: 300;
       color: #000000;
     }
-    
-    table {
-        font-family: 'Merriweather', serif;
-        font-size: 16px;
-        font-weight: 300;
-        color: #000000;
-        border-collapse: collapse;
-        border-color: black;
-        border: 0.1rem solid #dcd7ca;
-        border-spacing: 0;
-        margin: 4rem 0;
-        width: 100%;
-        overflow: hidden;
-    }
 
-    tr, td {
-        border: 0.1rem solid #dcd7ca;
-        padding: 0.35em;
+    #textContent a { color: #800000; }
+    #textContent a:hover { color: #4d0000; }
+    #textContent a:focus-visible,
+    #textContent iframe:focus-visible { outline: 3px solid #005fcc; outline-offset: 2px; }
+
+    #textContent img { height: auto; max-width: 100%; }
+
+    #textContent table {
+      font-family: 'Merriweather', serif;
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 1.5;
+      color: #000000;
+      border-collapse: collapse;
+      border: 0.1rem solid #dcd7ca;
+      margin: 2rem 0 4rem;
+      width: 100%;
     }
+    #textContent caption { text-align: left; font-weight: 700; padding: 0.5rem 0; }
+    #textContent th,
+    #textContent td { border: 0.1rem solid #dcd7ca; padding: 0.35em; text-align: left; vertical-align: top; }
+    #textContent thead th { background: #f3eee3; font-weight: 700; }
+    #textContent tbody th { font-weight: 700; }
+
+    .table-scroll { overflow-x: auto; }
   </style>
 </head>
 
 <body>
-    <!-- Header content -->
-    <header>
-      
-      <h1><a style="text-decoration:none; color:inherit" href="../index.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">Mapping Segregation in Iowa</a></h1><br>
-      <h2>Johnson County Restrictions</h2>
-      
-      <!-- Add a tab for "Information" on the same line and right align -->
-      <div style="margin-right: 10px; float: right; position: relative;" class="dropdown">
-        <h2 style="margin-right: 10px; padding: 0px; display: inline-block"><a style="text-decoration:none; color:inherit" href="introduction.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">About</a></h2>
-      </div>
+  <!-- Header content -->
+  <header>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="site-title">
+      <p class="site-name"><a href="../index.html">Mapping Segregation in Iowa</a></p>
+      <p class="page-subtitle">Johnson County Restrictions</p>
+    </div>
 
-      <!-- Add a tab for "Learn More" on the same line, right align, and provide a dropdown menu on click -->
-      <div style="margin-right: 10px; float: right; position: relative;" class="dropdown">
-        <h2 style="margin-right: 10px; padding: 0px; display: inline-block"><a class="tab-link" style="text-decoration:none; color:inherit" href="restr-jc.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">Learn More</a></h2>
-        <div class="dropdown-content restrictions-content" style="display: none; position: absolute;">
-          <div class="dropdown-container" style="width: 134px;">
-            <ul style="list-style-type: none; padding: 0;">
-              <li><a href="deedcovs.html">Deed Covenants 101</a></li>
-              <li><a href="lawcovs.html">Covenants and the Law</a></li>
-              <li><a href="mattercovs.html">Why Covenants Matter</a></li>
-              <li><a href="other.html">Other Cities</a></li>
-              <li><a href="resources.html">Resources and Links</a></li>
-            </ul>
-          </div>
-        </div>
-      </div> 
-
-      <!-- Add a tab for "Demographics" on the same line, right align, and provide a dropdown menu on click -->
-      <div style="margin-right: 10px; float: right; position: relative;" class="dropdown">
-        <h2 style="margin-right: 10px; padding: 0px; display: inline-block"><a class="tab-link" style="text-decoration:none; color:inherit" href="restr-jc.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">Demographics</a></h2>
-        <div class="dropdown-content restrictions-content" style="display: none; position: absolute;">
-          <div class="dropdown-container" style="width: 134px;">
-            <ul style="list-style-type: none; padding: 0;">
-              <li><a href="demo-bhc.html">Black Hawk County</a></li>
-              <li><a href="demo-jc.html">Johnson County</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>    
-
-      <!-- Add a tab for "Segregation" on the same line, right align, and provide a dropdown menu on click -->
-      <div style="margin-right: 10px; float: right; position: relative;" class="dropdown">
-        <h2 style="margin-right: 10px; padding: 0px; display: inline-block"><a class="tab-link" style="text-decoration:none; color:inherit" href="restr-jc.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">Segregation</a></h2>
-        <div class="dropdown-content restrictions-content" style="display: none; position: absolute;">
-          <div class="dropdown-container" style="width: 134px;">
-            <ul style="list-style-type: none; padding: 0;">
-              <li><a href="seg-bhc.html">Black Hawk County</a></li>
-              <li><a href="seg-jc.html">Johnson County</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>      
-
-      <!-- Add a tab for "Restrictions" on the same line, right align, and provide a dropdown menu on click -->
-      <div style="margin-right: 10px; float: right; position: relative;" class="dropdown">
-        <h2 style="margin-right: 10px; padding: 0px; display: inline-block"><a class="tab-link" style="text-decoration:none; color:inherit" href="restr-jc.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">Restrictions</a></h2>
-        <div class="dropdown-content restrictions-content" style="display: none; position: absolute;">
-          <div class="dropdown-container" style="width: 134px;">
-            <ul style="list-style-type: none; padding: 0;">
-              <li><a href="restr-bhc.html">Black Hawk County</a></li>
-              <li><a href="restr-jc.html">Johnson County</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>    
-      
-      <!-- Add a tab for "Maps" on the same line, right align, and provide a dropdown menu on click -->
-      <div style="margin-right: 10px; float: right; position: relative;" class="dropdown">
-        <h2 style="margin-right: 10px; padding: 0px; display: inline-block"><a class="tab-link" style="text-decoration:none; color:inherit" href="restr-jc.html" onmouseover="this.style.color='skyblue'" onmouseout="this.style.color='inherit'">Maps</a></h2>
-        <div class="dropdown-content maps-content" style="display: none; position: absolute;">
-          <div class="dropdown-container" style="width: 134px;">
-            <ul style="list-style-type: none; padding: 0;">
+    <nav class="site-nav" aria-label="Main">
+      <ul class="nav-list">
+        <li class="dropdown">
+          <button type="button" class="tab-link" aria-expanded="false" aria-controls="menu-maps">Maps</button>
+          <div class="dropdown-content" id="menu-maps" hidden>
+            <div class="dropdown-container">
+              <ul>
               <li><a href="index-bhc.html">Black Hawk County</a></li>
               <li><a href="index-jc.html">Johnson County</a></li>
               <li><a href="index-lc.html">Linn County</a></li>
               <li><a href="index-pc.html">Polk County</a></li>
               <li><a href="index-dbq.html">Dubuque County</a></li>
               <li><a href="index-sc.html">Scott County</a></li>
-            </ul>
+              </ul>
+            </div>
           </div>
-        </div>
-      </div>       
-
-    </header>
-    <div id="text">
-        <div id="textContent">
-            <h4>JOHNSON COUNTY RESTRICTIONS</h4>
+        </li>
+        <li class="dropdown">
+          <button type="button" class="tab-link" aria-expanded="false" aria-controls="menu-restr">Restrictions</button>
+          <div class="dropdown-content" id="menu-restr" hidden>
+            <div class="dropdown-container">
+              <ul>
+              <li><a href="restr-bhc.html">Black Hawk County</a></li>
+              <li><a href="restr-jc.html" aria-current="page">Johnson County</a></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li class="dropdown">
+          <button type="button" class="tab-link" aria-expanded="false" aria-controls="menu-seg">Segregation</button>
+          <div class="dropdown-content" id="menu-seg" hidden>
+            <div class="dropdown-container">
+              <ul>
+              <li><a href="seg-bhc.html">Black Hawk County</a></li>
+              <li><a href="seg-jc.html">Johnson County</a></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li class="dropdown">
+          <button type="button" class="tab-link" aria-expanded="false" aria-controls="menu-demo">Demographics</button>
+          <div class="dropdown-content" id="menu-demo" hidden>
+            <div class="dropdown-container">
+              <ul>
+              <li><a href="demo-bhc.html">Black Hawk County</a></li>
+              <li><a href="demo-jc.html">Johnson County</a></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li class="dropdown">
+          <button type="button" class="tab-link" aria-expanded="false" aria-controls="menu-learn">Learn More</button>
+          <div class="dropdown-content" id="menu-learn" hidden>
+            <div class="dropdown-container">
+              <ul>
+              <li><a href="deedcovs.html">Deed Covenants 101</a></li>
+              <li><a href="lawcovs.html">Covenants and the Law</a></li>
+              <li><a href="mattercovs.html">Why Covenants Matter</a></li>
+              <li><a href="other.html">Other Cities</a></li>
+              <li><a href="resources.html">Resources and Links</a></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li><a class="nav-link" href="introduction.html">About</a></li>
+      </ul>
+    </nav>
+  </header>
+    <main id="main-content" tabindex="-1">
+      <div id="textContent">
+            <h1 class="page-title">Johnson County Restrictions</h1>
             <p>
                 Restrictions are listed in chronological order. Parcel addresses are approximate, given changes in lot boundaries 
                 since the restrictions were filed. “#” indicates the number of parcels covered by each restriction. Click on the 
                 “restriction” link to open a PDF of the original document.
             </p>
-            <table><tbody><tr><td>Record #</td><td>Date</td><td>Location</td><td>#</td><td>Restriction (click for original document)</td></tr><tr><td>DB 128-169</td><td>8/20/1921</td><td>219 East Harrison, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" aria-label="...to any other parties than those belonging to the Caucasian race... (opens in a new tab)" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/128-169.pdf" target="_blank">other than the Caucasian race&#8230;</a></td></tr><tr><td>DB 128-549</td><td>5/12/1923</td><td>309 East Harrison, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" aria-label="other than the Caucasian race... (opens in a new tab)" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/128_550.pdf" target="_blank">other than the Caucasian race&#8230; </a></td></tr><tr><td>DB 128-440</td><td>8/28/1924</td><td>University Heights (subdivision)</td><td>129</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/128_440.pdf" target="_blank" rel="noreferrer noopener" aria-label="sole use and benefit of the Caucasian Race (opens in a new tab)">sole use and benefit of the Caucasian Race</a></td></tr><tr><td>DB 128-606</td><td>12/24/1925</td><td>University Heights 2 (subdivision)</td><td>89</td><td><a rel="noreferrer noopener" aria-label="sole use and benefit of the Caucasian Race  (opens in a new tab)" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/128_606.pdf" target="_blank">sole use and benefit of the Caucasian Race </a></td></tr><tr><td>PB 3-140</td><td>4/12/1926</td><td>University Heights 3 (subdivision)</td><td>23</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/3-140.pdf" target="_blank" rel="noreferrer noopener" aria-label="sole use and benefit of the Caucasian Race   (opens in a new tab)">sole use and benefit of the Caucasian Race  </a></td></tr><tr><td>DB 142-136</td><td>10/29/1926</td><td>922 E College, Iowa City</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/142_136.pdf" target="_blank" rel="noreferrer noopener" aria-label="anyone not of the Caucasian race . . . (opens in a new tab)">anyone not of the Caucasian race . . . </a></td></tr><tr><td>DB 146-62</td><td>4/5/1927</td><td>1818 N Dubuque, Iowa City</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/146_62.pdf" target="_blank" rel="noreferrer noopener" aria-label="any sale . . . to Jews or colored people (opens in a new tab)">any sale . . . to Jews or colored people</a></td></tr><tr><td>DB 145-178</td><td>4/26/1927</td><td>1119 1st Avenue, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" aria-label="other than of the Caucasian race (opens in a new tab)" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/145_178.pdf" target="_blank">other than the Caucasian race</a></td></tr><tr><td>DB 151-132</td><td>8/14/1929</td><td>2217 H Street, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" aria-label="other than of the Caucasian Race (opens in a new tab)" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/151_132.pdf" target="_blank">other than the Caucasian Race</a></td></tr><tr><td>DB 154-81</td><td>6/25/1932</td><td>1112 2nd Avenue, Iowa City</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/154_81.pdf" target="_blank" rel="noreferrer noopener" aria-label="other than the Caucasian Race (opens in a new tab)">other than the Caucasian Race</a></td></tr><tr><td>DB 175-54</td><td>7/8/1932</td><td>1127 3rd Avenue, Iowa City</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/175_54.pdf" target="_blank" rel="noreferrer noopener" aria-label="other than the Caucasian Race (opens in a new tab)">other than the Caucasian Race</a></td></tr><tr><td>DB 160-473</td><td>7/14/1932</td><td>1831 G Street Iowa City</td><td>1</td><td><a rel="noreferrer noopener" aria-label=" other than the Caucasian Race  (opens in a new tab)" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/160_473.pdf" target="_blank">other than the Caucasian Race </a></td></tr><tr><td>DB 160-321</td><td>7/22/1933</td><td>1017 1st Avenue, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" aria-label="  other than the Caucasian Race   (opens in a new tab)" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/160_321.pdf" target="_blank">other than the Caucasian Race  </a></td></tr><tr><td>DB 154-196</td><td>3/2/1934</td><td>2221 H Street, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" aria-label=" other than the Caucasian Race    (opens in a new tab)" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/154_196.pdf" target="_blank">other than the Caucasian Race   </a></td></tr><tr><td>DB 160-173</td><td>7/24/1934</td><td>Cottage Reserve (subdivision)</td><td>86</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/160_173.pdf" target="_blank" rel="noreferrer noopener" aria-label="sole use and benefit of the Caucasian Race (opens in a new tab)">sole use and benefit of the Caucasian Race</a></td></tr><tr><td>DB 154-399</td><td>11/14/1934</td><td>719 4th Avenue, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" aria-label=" other than the Caucasian Race     (opens in a new tab)" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/154_399.pdf" target="_blank">other than the Caucasian Race    </a></td></tr><tr><td>DB 159-535</td><td>8/15/1936</td><td>2216 F Street, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" aria-label=" other than the Caucasian Race      (opens in a new tab)" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/159_535.pdf" target="_blank">other than the Caucasian Race     </a></td></tr><tr><td>DB 175-142</td><td>9/15/1936</td><td>2006 H Street, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" aria-label="  other than the Caucasian Race       (opens in a new tab)" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/175_142.pdf" target="_blank">other than the Caucasian Race      </a></td></tr><tr><td>DB 162-491</td><td>5/26/1938</td><td>1117, 1st Avenue, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" aria-label="other than the Caucasian Race (opens in a new tab)" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/162_491.pdf" target="_blank">other than the Caucasian Race</a>       </td></tr><tr><td>DB 164-19</td><td>8/23/1938</td><td>733 4th Street, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" aria-label=" other than the Caucasian Race (opens in a new tab)" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/164_19.pdf" target="_blank">other than the Caucasian Race</a>        </td></tr><tr><td>DB 164-32</td><td>10/20/1938</td><td>2220 H Street, Iowa City</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/164_32.pdf" target="_blank" rel="noreferrer noopener" aria-label=" other than the Caucasian Race  (opens in a new tab)"> other than the Caucasian Race </a></td></tr><tr><td>DB 155-480</td><td>11/23/1938</td><td>Capitol View (subdivision</td><td>12</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/155_480.pdf" target="_blank" rel="noreferrer noopener" aria-label="Gentile people of the Caucasian Race (opens in a new tab)">Gentile people of the Caucasian Race</a></td></tr><tr><td>DB 175-78</td><td>2/4/1939</td><td>729 4th Avenue, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" aria-label="  other than the Caucasian Race   (opens in a new tab)" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/175_78.pdf" target="_blank">other than the Caucasian Race  </a></td></tr><tr><td>DB 159-56</td><td>4/28/1939</td><td>2219 H Street, Iowa City</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/159_56.pdf" target="_blank" rel="noreferrer noopener" aria-label="other than the Caucasian Race  (opens in a new tab)">other than the Caucasian Race </a></td></tr><tr><td>DB 164-348</td><td>6/7/1939</td><td>1900 Muscatine, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" aria-label="other than the Caucasian Race (opens in a new tab)" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/164_348.pdf" target="_blank">other than the Caucasian Race</a></td></tr><tr><td>DB 159-389</td><td>8/27/1940</td><td>CR Regan (subdivision)</td><td>61</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/159_389.pdf" target="_blank" rel="noreferrer noopener" aria-label="members of the Caucasian race only (opens in a new tab)">members of the Caucasian race only</a></td></tr><tr><td>DB 172-315</td><td>8/30/1940</td><td>416 5th Avenue, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" aria-label=" other than the Caucasian Race (opens in a new tab)" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/172_315.pdf" target="_blank">other than the Caucasian Race</a></td></tr><tr><td>DB 159-472</td><td>2/25/1941</td><td>Kirkwood Circle (subdivision)</td><td>9</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/159_472.pdf" target="_blank" rel="noreferrer noopener" aria-label="use by members of the Caucasian race only (opens in a new tab)">use by members of the Caucasian race only</a></td></tr><tr><td>DB 172-601</td><td>4/10/1941</td><td>Lyon&#8217;s Addition (subdivision)</td><td>81</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/172_601.pdf" target="_blank" rel="noreferrer noopener">use by members of the Caucasian race only </a></td></tr><tr><td>DB 174-193</td><td>7/1/1941</td><td>Ruppert and Mattes (subdivision)</td><td>9</td><td><a rel="noreferrer noopener" aria-label=" use by members of the Caucasian race only   (opens in a new tab)" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/174_193.pdf" target="_blank"  aria-label="use by members of the Caucasian race only (opens in a new tab)">use by members of the Caucasian race only</a></td></tr><tr><td>DB 181-262</td><td>6/15/1945</td><td>2218 H Street, Iowa City</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/181_262.pdf" target="_blank" rel="noreferrer noopener" aria-label="other than the Caucasian Race  (opens in a new tab)">other than the Caucasian Race </a></td></tr><tr><td>DB 187-107</td><td>6/15/1945</td><td>2117 Muscatine, Iowa City</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/187_107.pdf" target="_blank" rel="noreferrer noopener" aria-label="other than the Caucasian Race   (opens in a new tab)">other than the Caucasian Race  </a></td></tr><tr><td>DB 195-174</td><td>8/30/1947</td><td>College Court (subdivision)</td><td>30</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/195_174.pdf" target="_blank" rel="noreferrer noopener" aria-label="solely by the Caucasian race  (opens in a new tab)">solely by the Caucasian race </a></td></tr><tr><td>DB 193-343</td><td>12/29/1947</td><td>715 5th Avenue, Iowa City</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/193_343.pdf" target="_blank" rel="noreferrer noopener" aria-label="other than the Caucasian Race    (opens in a new tab)">other than the Caucasian Race   </a></td></tr></tbody></table>
+            <div class="table-scroll"><table><caption>Race restrictions in Johnson County, in chronological order</caption><thead><tr><th scope="col">Record #</th><th scope="col">Date</th><th scope="col">Location</th><th scope="col">#</th><th scope="col">Restriction (click for original document)</th></tr></thead><tbody><tr><td>DB 128-169</td><td>8/20/1921</td><td>219 East Harrison, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/128-169.pdf" target="_blank">other than the Caucasian race&#8230;<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 128-549</td><td>5/12/1923</td><td>309 East Harrison, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/128_550.pdf" target="_blank">other than the Caucasian race&#8230; <span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 128-440</td><td>8/28/1924</td><td>University Heights (subdivision)</td><td>129</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/128_440.pdf" target="_blank" rel="noreferrer noopener">sole use and benefit of the Caucasian Race<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 128-606</td><td>12/24/1925</td><td>University Heights 2 (subdivision)</td><td>89</td><td><a rel="noreferrer noopener" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/128_606.pdf" target="_blank">sole use and benefit of the Caucasian Race <span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>PB 3-140</td><td>4/12/1926</td><td>University Heights 3 (subdivision)</td><td>23</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/3-140.pdf" target="_blank" rel="noreferrer noopener">sole use and benefit of the Caucasian Race  <span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 142-136</td><td>10/29/1926</td><td>922 E College, Iowa City</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/142_136.pdf" target="_blank" rel="noreferrer noopener">anyone not of the Caucasian race . . . <span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 146-62</td><td>4/5/1927</td><td>1818 N Dubuque, Iowa City</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/146_62.pdf" target="_blank" rel="noreferrer noopener">any sale . . . to Jews or colored people<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 145-178</td><td>4/26/1927</td><td>1119 1st Avenue, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/145_178.pdf" target="_blank">other than the Caucasian race<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 151-132</td><td>8/14/1929</td><td>2217 H Street, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/151_132.pdf" target="_blank">other than the Caucasian Race<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 154-81</td><td>6/25/1932</td><td>1112 2nd Avenue, Iowa City</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/154_81.pdf" target="_blank" rel="noreferrer noopener">other than the Caucasian Race<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 175-54</td><td>7/8/1932</td><td>1127 3rd Avenue, Iowa City</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/175_54.pdf" target="_blank" rel="noreferrer noopener">other than the Caucasian Race<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 160-473</td><td>7/14/1932</td><td>1831 G Street Iowa City</td><td>1</td><td><a rel="noreferrer noopener" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/160_473.pdf" target="_blank">other than the Caucasian Race <span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 160-321</td><td>7/22/1933</td><td>1017 1st Avenue, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/160_321.pdf" target="_blank">other than the Caucasian Race  <span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 154-196</td><td>3/2/1934</td><td>2221 H Street, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/154_196.pdf" target="_blank">other than the Caucasian Race   <span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 160-173</td><td>7/24/1934</td><td>Cottage Reserve (subdivision)</td><td>86</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/160_173.pdf" target="_blank" rel="noreferrer noopener">sole use and benefit of the Caucasian Race<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 154-399</td><td>11/14/1934</td><td>719 4th Avenue, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/154_399.pdf" target="_blank">other than the Caucasian Race    <span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 159-535</td><td>8/15/1936</td><td>2216 F Street, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/159_535.pdf" target="_blank">other than the Caucasian Race     <span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 175-142</td><td>9/15/1936</td><td>2006 H Street, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/175_142.pdf" target="_blank">other than the Caucasian Race      <span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 162-491</td><td>5/26/1938</td><td>1117, 1st Avenue, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/162_491.pdf" target="_blank">other than the Caucasian Race<span class="visually-hidden"> (opens in a new tab)</span></a>       </td></tr><tr><td>DB 164-19</td><td>8/23/1938</td><td>733 4th Street, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/164_19.pdf" target="_blank">other than the Caucasian Race<span class="visually-hidden"> (opens in a new tab)</span></a>        </td></tr><tr><td>DB 164-32</td><td>10/20/1938</td><td>2220 H Street, Iowa City</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/164_32.pdf" target="_blank" rel="noreferrer noopener"> other than the Caucasian Race <span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 155-480</td><td>11/23/1938</td><td>Capitol View (subdivision</td><td>12</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/155_480.pdf" target="_blank" rel="noreferrer noopener">Gentile people of the Caucasian Race<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 175-78</td><td>2/4/1939</td><td>729 4th Avenue, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/175_78.pdf" target="_blank">other than the Caucasian Race  <span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 159-56</td><td>4/28/1939</td><td>2219 H Street, Iowa City</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/159_56.pdf" target="_blank" rel="noreferrer noopener">other than the Caucasian Race <span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 164-348</td><td>6/7/1939</td><td>1900 Muscatine, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/164_348.pdf" target="_blank">other than the Caucasian Race<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 159-389</td><td>8/27/1940</td><td>CR Regan (subdivision)</td><td>61</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/159_389.pdf" target="_blank" rel="noreferrer noopener">members of the Caucasian race only<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 172-315</td><td>8/30/1940</td><td>416 5th Avenue, Iowa City</td><td>1</td><td><a rel="noreferrer noopener" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/172_315.pdf" target="_blank">other than the Caucasian Race<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 159-472</td><td>2/25/1941</td><td>Kirkwood Circle (subdivision)</td><td>9</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/159_472.pdf" target="_blank" rel="noreferrer noopener">use by members of the Caucasian race only<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 172-601</td><td>4/10/1941</td><td>Lyon&#8217;s Addition (subdivision)</td><td>81</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/172_601.pdf" target="_blank" rel="noreferrer noopener">use by members of the Caucasian race only <span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 174-193</td><td>7/1/1941</td><td>Ruppert and Mattes (subdivision)</td><td>9</td><td><a rel="noreferrer noopener" href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/174_193.pdf" target="_blank">use by members of the Caucasian race only<span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 181-262</td><td>6/15/1945</td><td>2218 H Street, Iowa City</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/181_262.pdf" target="_blank" rel="noreferrer noopener">other than the Caucasian Race <span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 187-107</td><td>6/15/1945</td><td>2117 Muscatine, Iowa City</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/187_107.pdf" target="_blank" rel="noreferrer noopener">other than the Caucasian Race  <span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 195-174</td><td>8/30/1947</td><td>College Court (subdivision)</td><td>30</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/195_174.pdf" target="_blank" rel="noreferrer noopener">solely by the Caucasian race <span class="visually-hidden"> (opens in a new tab)</span></a></td></tr><tr><td>DB 193-343</td><td>12/29/1947</td><td>715 5th Avenue, Iowa City</td><td>1</td><td><a href="https://mappingsegregationiowa.lib.uiowa.edu/pdf/Johnson/193_343.pdf" target="_blank" rel="noreferrer noopener">other than the Caucasian Race   <span class="visually-hidden"> (opens in a new tab)</span></a></td></tr></tbody></table></div>
         </div>
-    </div>    
+    </main>
+
     <script>
+    // --- Dropdown navigation (WAI-ARIA disclosure pattern) ---
+    // Buttons toggle aria-expanded; Escape and clicking/tabbing away close the menu.
+    const menuButtons = document.querySelectorAll('.tab-link');
 
-      // Function to close the dropdowns
-      function closeDropdowns() {
-        var dropdownContents = document.querySelectorAll(".dropdown-content");
-        dropdownContents.forEach(function (content) {
-          content.style.display = "none";
-        });
-      };  
+    function closeDropdowns(exceptButton) {
+      menuButtons.forEach(function (button) {
+        if (button === exceptButton) { return; }
+        button.setAttribute('aria-expanded', 'false');
+        document.getElementById(button.getAttribute('aria-controls')).hidden = true;
+      });
+    }
 
-      // show dropdown content
-      document.addEventListener("DOMContentLoaded", function() {
-        var tabLinks = document.querySelectorAll(".tab-link");
+    menuButtons.forEach(function (button) {
+      const menu = document.getElementById(button.getAttribute('aria-controls'));
+      button.addEventListener('click', function () {
+        const wasOpen = button.getAttribute('aria-expanded') === 'true';
+        closeDropdowns(button);
+        button.setAttribute('aria-expanded', wasOpen ? 'false' : 'true');
+        menu.hidden = wasOpen;
+      });
+    });
 
-        tabLinks.forEach(function(link) {
-          link.addEventListener("click", function(event) {
-            event.preventDefault();
-            var dropdownContent = this.parentElement.nextElementSibling;
-            if (dropdownContent.style.display === "none" || dropdownContent.style.display === "") {
-              // Close other dropdowns
-              closeDropdowns();
-              dropdownContent.style.display = "block";
-            } else {
-              dropdownContent.style.display = "none";
-            }
-          });
-        });
+    document.addEventListener('click', function (event) {
+      if (!event.target.closest('.dropdown')) { closeDropdowns(); }
+    });
 
-        // Close dropdowns when clicking outside
-        document.addEventListener("click", function(event) {
-          var target = event.target;
-          var isInsideDropdown = target.closest(".dropdown");
-          if (!isInsideDropdown) {
-            closeDropdowns();
-          }
-        });
-        
-      }); 
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        const openButton = document.querySelector('.tab-link[aria-expanded="true"]');
+        if (openButton) {
+          closeDropdowns();
+          openButton.focus();
+        }
+      }
+    });
+
+    document.querySelector('header').addEventListener('focusout', function (event) {
+      if (event.relatedTarget && !event.relatedTarget.closest('.dropdown')) { closeDropdowns(); }
+    });
 
     </script>
   </body>

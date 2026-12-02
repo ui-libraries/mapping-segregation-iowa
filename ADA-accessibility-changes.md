@@ -188,3 +188,9 @@ Checked in a local browser: `restr-jc`, `demo-bhc` and `seg-bhc` render correctl
 
 - **Deploy** all updated files (`index.html` and everything in `pages/`), then rescan. The scanner keeps reporting the old code until then.
 - After the rescan, send any remaining findings with their page URL and element details.
+
+## 11. Fix: map control display bugs (introduced in round 3)
+
+- **Zoom-out button showed garbled characters instead of the minus sign** (and the popup close button had the same problem with its "×"). The script that edited the pages saved these two symbols with the wrong text encoding. They are stored correctly now on all 7 map pages.
+- **Search button showed two magnifying glasses.** The leaflet-search icon is a sprite sheet (several icons stacked in one image). Round 2 enlarged the button to 44px for touch-target size, which exposed the next icon in the sheet. The button now draws a single centered magnifier (inline SVG) at the same 44px size, and the cancel button shows its own "⊗" symbol without the sprite.
+- leaflet-search is now pinned to version 4.0.0 (the version unpkg was already serving) so a future plugin release can't change the control unexpectedly.

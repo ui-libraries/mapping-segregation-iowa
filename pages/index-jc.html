@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Mulish:wght@400;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
   <!-- Add leaflet-search css library -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet-search/dist/leaflet-search.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-search@4.0.0/dist/leaflet-search.min.css" />
   <!-- All the CSS code goes inside the style tags below -->
   <style>
     /* ---------- Base layout ---------- */
@@ -495,7 +495,21 @@
       line-height: 1.5;
     }
     .leaflet-control-search .search-button,
-    .leaflet-control-search .search-cancel { width: 44px; height: 44px; }
+    .leaflet-control-search .search-cancel { width: 44px; height: 44px; box-sizing: border-box; }
+    /* the plugin's icon is a sprite sheet; at 44px tall it shows two icons, so draw one centered icon instead */
+    .leaflet-control-search .search-button {
+      background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='6.5' fill='none' stroke='%231a1a1a' stroke-width='2.5'/%3E%3Cpath d='M15 15l6 6' stroke='%231a1a1a' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") center / 22px 22px no-repeat;
+    }
+    .leaflet-control-search .search-cancel {
+      background: none;
+      font-size: 1.25rem;
+      line-height: 44px;
+      text-align: center;
+      color: #1a1a1a;
+      text-decoration: none;
+    }
+    .leaflet-control-search .search-button:focus-visible,
+    .leaflet-control-search .search-cancel:focus-visible { outline: 3px solid #005fcc; outline-offset: 1px; }
     .leaflet-control-search .search-tip {
       display: block;
       box-sizing: border-box;
@@ -748,7 +762,7 @@
       element.innerHTML = '<span aria-hidden="true">' + symbol + '</span><span class="visually-hidden">' + name + '</span>';
     }
     setSymbolControlText(map.getContainer().querySelector('.leaflet-control-zoom-in'), '+', 'Zoom in');
-    setSymbolControlText(map.getContainer().querySelector('.leaflet-control-zoom-out'), 'âˆ’', 'Zoom out');
+    setSymbolControlText(map.getContainer().querySelector('.leaflet-control-zoom-out'), '−', 'Zoom out');
 
     // --- Small helpers ---
     function escapeHtml(value) {
@@ -982,7 +996,7 @@
       const popupElement = e.popup.getElement ? e.popup.getElement() : null;
       const closeButton = popupElement ? popupElement.querySelector('.leaflet-popup-close-button') : null;
       if (closeButton) {
-        setSymbolControlText(closeButton, 'Ã—', 'Close popup');
+        setSymbolControlText(closeButton, '×', 'Close popup');
       }
     });
 
